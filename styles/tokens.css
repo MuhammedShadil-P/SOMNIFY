@@ -1,0 +1,57 @@
+/* ==========================================================================
+   SOMNIFY Design Tokens — Editorial Cream, Obsidian Ink & Cobalt Telemetry
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-cream: #F4EFE2;
+  --bg-paper: #F7F5F0;
+  --bg-card: #FAF8F3;
+  --bg-ink: #141414;
+  --bg-ink-soft: #1E1E1D;
+
+  /* Ink & Borders */
+  --ink: #141414;
+  --ink-secondary: #3A3833;
+  --ink-muted: #66635B;
+  --ink-on-dark: #F4EFE2;
+  --ink-on-dark-muted: rgba(244, 239, 226, 0.72);
+  --border-hairline: rgba(20, 20, 20, 0.12);
+  --border-strong: rgba(20, 20, 20, 0.24);
+  --border-dark: rgba(244, 239, 226, 0.16);
+
+  /* Brand & Collage Accents */
+  --cobalt: #1948B8;
+  --cobalt-bright: #2B65F7;
+  --cobalt-soft: rgba(25, 72, 184, 0.12);
+  --ochre: #E2A42B;
+  --ochre-soft: rgba(226, 164, 43, 0.16);
+  --terracotta: #DC533B;
+  --terracotta-soft: rgba(220, 83, 59, 0.14);
+  --teal: #50827D;
+  --teal-soft: rgba(80, 130, 125, 0.16);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Shadows */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  --shadow-editorial: 0 20px 50px -18px rgba(20, 20, 20, 0.14);
+  --shadow-glass: 0 18px 44px -12px rgba(20, 20, 20, 0.18);
+  --shadow-dark: 0 24px 60px -15px rgba(0, 0, 0, 0.45);
+
+  /* Layout */
+  --container-max: 1240px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-py: clamp(4.25rem, 7vw, 6.75rem);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
