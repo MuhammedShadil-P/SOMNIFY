@@ -158,7 +158,7 @@ export function initStore(showToast) {
       drawerBody.innerHTML = `
         <div style="text-align:center;padding:3rem 1rem;">
           <p class="mono-num" style="color:var(--ink-muted);margin-bottom:1.25rem;">YOUR PRE-ORDER BAG IS EMPTY</p>
-          <a href="#product" class="btn btn--dark btn--sm" id="empty-shop-link">Configure Somnify Gen 1</a>
+          <a href="#shop" class="btn btn--dark btn--sm" id="empty-shop-link" data-nav="shop">Configure Somnify Gen 1</a>
         </div>
       `;
       drawerFoot.innerHTML = `

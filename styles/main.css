@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SOMNIFY Minimal Home Page & Insights Modal Styles
+   SOMNIFY Single-Screen Home & Multi-View Storefront Styles
    ========================================================================== */
 
 *,
@@ -8,26 +8,17 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-  font-size: 16px;
-  background-color: var(--bg-page);
-  color: var(--ink);
-}
-
+html,
 body {
   margin: 0;
-  font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.55;
-  color: var(--ink);
+  padding: 0;
   background-color: var(--bg-page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-}
-
-body.modal-open {
-  overflow: hidden;
 }
 
 img {
@@ -63,24 +54,11 @@ a {
   padding-inline: var(--gutter);
 }
 
-.section {
-  padding-block: clamp(3.5rem, 6vw, 5.25rem);
-}
-
-.section--surface {
-  background-color: var(--bg-surface);
-}
-
-.section--dark {
-  background-color: var(--bg-ink);
-  color: var(--ink-on-dark);
-}
-
 /* Typography */
 .display-hero {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(3.6rem, 11vw, 8.25rem);
+  font-size: clamp(3.2rem, 8vw, 6rem);
   line-height: 0.9;
   letter-spacing: -0.045em;
   text-transform: uppercase;
@@ -90,7 +68,7 @@ a {
 .display-lg {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+  font-size: clamp(1.85rem, 3.4vw, 2.75rem);
   line-height: 1.04;
   letter-spacing: -0.03em;
   margin: 0;
@@ -99,7 +77,7 @@ a {
 .display-md {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
   margin: 0;
@@ -110,21 +88,16 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.muted {
-  color: var(--ink-muted);
-}
-
-/* Buttons & Pills */
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.78rem 1.4rem;
+  padding: 0.68rem 1.3rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   border: 1px solid transparent;
   cursor: pointer;
   transition: transform 0.2s var(--ease-editorial), background-color 0.2s ease, border-color 0.2s ease;
@@ -141,7 +114,7 @@ a {
 }
 
 .btn--dark:hover {
-  background-color: #2c2c2c;
+  background-color: #2b2b2b;
   transform: translateY(-1px);
 }
 
@@ -160,12 +133,8 @@ a {
   color: var(--ink);
 }
 
-.btn--light:hover {
-  background-color: #ffffff;
-}
-
 .btn--outline {
-  background-color: transparent;
+  background-color: var(--bg-card);
   border-color: var(--border-strong);
   color: var(--ink);
 }
@@ -175,63 +144,83 @@ a {
 }
 
 .btn--sm {
-  padding: 0.56rem 1.15rem;
-  font-size: 0.82rem;
+  padding: 0.5rem 1.05rem;
+  font-size: 0.8rem;
 }
 
 /* ==========================================================================
-   1. Minimal Sticky Top Bar
+   Top Bar
    ========================================================================== */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: rgba(250, 247, 242, 0.9);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  height: 68px;
+  background-color: rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 70px;
   gap: 1rem;
 }
 
 .brand-mark {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   letter-spacing: 0.04em;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 1.85rem;
+  gap: 1.65rem;
 }
 
-.nav-links a {
+.nav-link {
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
   font-size: 0.88rem;
   font-weight: 500;
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
+  cursor: pointer;
+  position: relative;
   transition: color 0.2s ease;
 }
 
-.nav-links a:hover,
-.nav-links a.is-active {
+.nav-link:hover,
+.nav-link.is-active {
   color: var(--ink);
+}
+
+.nav-link.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background-color: var(--ink);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
 }
 
 .mobile-menu-btn {
@@ -239,89 +228,78 @@ a {
   background: none;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xs);
-  padding: 0.4rem 0.62rem;
+  padding: 0.36rem 0.6rem;
   cursor: pointer;
 }
 
 /* ==========================================================================
-   2. Centered Minimal Hero
+   View Switching — Only ONE View Active at a Time
    ========================================================================== */
-.hero {
-  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2.5rem, 4.5vw, 3.75rem);
-  border-bottom: 1px solid var(--border-hairline);
+.app-view {
+  display: none;
 }
 
-.hero-center {
-  text-align: center;
+.app-view.is-active {
+  display: block;
+}
+
+/* ==========================================================================
+   VIEW 1: Single-Screen Home Page (Fits Cleanly Inside 1 Viewport on Desktop)
+   ========================================================================== */
+.home-view.is-active {
+  min-height: calc(100dvh - 68px);
+  display: flex;
+  align-items: center;
+  padding-block: clamp(1rem, 2.5vh, 2rem);
+}
+
+.home-shell {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
+  gap: clamp(0.85rem, 1.9vh, 1.45rem);
 }
 
-.hero-eyebrow {
-  margin: 0 0 0.75rem;
+.home-eyebrow {
+  margin: 0;
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--ink-secondary);
 }
 
-.hero-image-pair {
-  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+.home-media-pair {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 340px));
+  grid-template-columns: repeat(2, minmax(0, 290px));
   justify-content: center;
-  gap: 1.25rem;
+  gap: 1.15rem;
   width: 100%;
 }
 
-.hero-img-card {
-  border-radius: var(--radius-lg);
+.home-img-frame {
+  border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   box-shadow: var(--shadow-soft);
 }
 
-.hero-img-card img {
+.home-img-frame img {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  height: clamp(190px, 31vh, 275px);
   object-fit: cover;
 }
 
-.hero-bottom-bar {
-  margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-hairline);
+.home-tags {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.hero-bottom-left {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-}
-
-.hero-bottom-left p {
-  margin: 0;
-  font-size: 0.96rem;
-  color: var(--ink-secondary);
-  max-width: 30ch;
-}
-
-.hero-bottom-right {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .tag-pill {
-  padding: 0.42rem 0.85rem;
+  padding: 0.38rem 0.85rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-hairline);
   background: var(--bg-card);
@@ -330,59 +308,80 @@ a {
   color: var(--ink-secondary);
 }
 
-.explore-link {
-  margin-left: 0.45rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
 }
 
 /* ==========================================================================
-   3. About Section (Calm Summary + Single Dashboard & For Learners Trigger)
+   Shared Sub-Page Shell (Back to Home Header + Clean Padding)
    ========================================================================== */
-.about-split {
+.page-shell {
+  padding-block: clamp(2rem, 4vw, 3.25rem) clamp(3.5rem, 6vw, 5rem);
+}
+
+.page-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+}
+
+/* ==========================================================================
+   VIEW 2: How It Works & Science Page
+   ========================================================================== */
+.science-stack {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(2rem, 4vw, 3.5rem);
+  gap: 2.25rem;
+}
+
+.panel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  box-shadow: var(--shadow-soft);
+}
+
+.split-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 3.5vw, 3rem);
   align-items: center;
 }
 
-.about-copy p {
-  margin: 0.9rem 0 1.5rem;
-  color: var(--ink-secondary);
-  max-width: 52ch;
-}
-
-.about-points {
-  display: grid;
-  gap: 0.85rem;
-}
-
-.about-point {
-  background: var(--bg-card);
+.photo-frame {
+  border-radius: var(--radius-md);
+  overflow: hidden;
   border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-  padding: 1rem 1.15rem;
+  background: var(--bg-surface);
 }
 
-.about-point strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 0.96rem;
-  margin-bottom: 0.2rem;
+.photo-frame img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
 }
 
-.about-point span {
-  font-size: 0.86rem;
-  color: var(--ink-muted);
-}
-
-/* ==========================================================================
-   4. How It Works (Compact Interactive 5-Step Flow)
-   ========================================================================== */
+/* Stepper */
 .stepper-track {
-  margin-top: 1.75rem;
+  margin-top: 1.35rem;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 0.75rem;
@@ -390,19 +389,14 @@ a {
 
 .moment-btn {
   text-align: left;
-  background: var(--bg-card);
+  background: var(--bg-page);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
-  padding: 1rem;
+  padding: 0.95rem;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.55rem;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
-}
-
-.moment-btn:hover {
-  transform: translateY(-2px);
 }
 
 .moment-btn.is-active {
@@ -412,13 +406,13 @@ a {
 }
 
 .moment-circle {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   background: var(--bg-surface);
   color: var(--ink);
@@ -426,18 +420,17 @@ a {
 
 .moment-btn.is-active .moment-circle {
   background: var(--yellow-pill);
-  color: var(--ink);
 }
 
 .moment-btn h3 {
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   margin: 0 0 0.15rem;
 }
 
 .moment-btn p {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--ink-muted);
 }
 
@@ -447,10 +440,10 @@ a {
 
 .moment-panel {
   margin-top: 1rem;
-  background: var(--bg-card);
+  background: var(--bg-page);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
-  padding: 1.35rem 1.5rem;
+  padding: 1.25rem 1.4rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -458,18 +451,282 @@ a {
   gap: 1rem;
 }
 
-/* ==========================================================================
-   5. Product / Pre-Order Configurator
-   ========================================================================== */
-.product-grid {
+/* EEG Lab */
+.eeg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.stage-pill {
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stage-pill.is-active {
+  background: var(--ink);
+  color: var(--bg-page);
+  border-color: var(--ink);
+}
+
+.eeg-lanes {
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  gap: clamp(2rem, 4.5vw, 3.5rem);
+  gap: 0.6rem;
+  margin-bottom: 1.15rem;
+}
+
+.eeg-lane {
+  display: grid;
+  grid-template-columns: 72px 1fr 124px;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.eeg-lane.is-highlighted {
+  background: rgba(29, 78, 216, 0.08);
+}
+
+.eeg-lane-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.eeg-lane-svg {
+  width: 100%;
+  height: 36px;
+}
+
+.receptive-window-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-align: right;
+  color: var(--ink-muted);
+}
+
+.eeg-lane.is-receptive .receptive-window-badge {
+  color: var(--accent);
+}
+
+.eeg-readout {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.85rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.readout-cell {
+  background: var(--bg-page);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border-hairline);
+}
+
+.readout-cell span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.18rem;
+}
+
+.readout-cell strong {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+
+/* Smart Alarm Timeline */
+.alarm-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.alarm-track::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.alarm-node {
+  position: relative;
+  z-index: 1;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.alarm-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-page);
+  border: 2px solid var(--ink);
+}
+
+.alarm-node[data-phase="optimal"] .alarm-dot {
+  background: var(--yellow-pill);
+  border-color: var(--yellow-pill);
+}
+
+.alarm-node.is-active .alarm-dot {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.2);
+}
+
+.alarm-node span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.alarm-detail-bar {
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* ==========================================================================
+   VIEW 3: Reviews Page
+   ========================================================================== */
+.reviews-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter-btn {
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-btn.is-active {
+  background: var(--ink);
+  color: var(--bg-page);
+  border-color: var(--ink);
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.review-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.review-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.review-quote {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.review-metric {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   VIEW 4: Shop Now / Pre-Order Page
+   ========================================================================== */
+.shop-dark-card {
+  background: var(--bg-ink);
+  color: var(--ink-on-dark);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: clamp(1.75rem, 4vw, 3.25rem);
   align-items: center;
 }
 
 .product-frame {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border-dark);
   background: #0d0d0e;
@@ -479,13 +736,6 @@ a {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-}
-
-.configurator-card {
-  background: var(--bg-ink-soft);
-  border: 1px solid var(--border-dark);
-  border-radius: var(--radius-lg);
-  padding: clamp(1.4rem, 3vw, 2rem);
 }
 
 .config-group {
@@ -500,7 +750,7 @@ a {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-on-dark-muted);
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.5rem;
 }
 
 .bundle-options {
@@ -511,10 +761,10 @@ a {
 .bundle-option {
   text-align: left;
   width: 100%;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-sm);
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1rem;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
@@ -525,7 +775,7 @@ a {
 
 .bundle-option.is-selected {
   border-color: var(--yellow-pill);
-  background: rgba(232, 184, 75, 0.12);
+  background: rgba(232, 184, 75, 0.14);
 }
 
 .bundle-option small {
@@ -542,7 +792,7 @@ a {
 }
 
 .chip-btn {
-  padding: 0.45rem 0.85rem;
+  padding: 0.44rem 0.85rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-dark);
   background: transparent;
@@ -592,125 +842,8 @@ a {
 }
 
 /* ==========================================================================
-   6. Clean FAQs Accordion
+   VIEW 5: Dashboard & Learners Page
    ========================================================================== */
-.faq-list {
-  margin-top: 1.75rem;
-  display: grid;
-  gap: 0.75rem;
-  max-width: 780px;
-}
-
-.faq-item {
-  background: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-
-.faq-q {
-  width: 100%;
-  background: none;
-  border: 0;
-  padding: 1.05rem 1.25rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  text-align: left;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.98rem;
-  cursor: pointer;
-}
-
-.faq-a {
-  padding: 0 1.25rem 1.1rem;
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--ink-secondary);
-}
-
-.faq-item:not(.is-open) .faq-a {
-  display: none;
-}
-
-/* ==========================================================================
-   7. Minimal Footer
-   ========================================================================== */
-.site-footer {
-  border-top: 1px solid var(--border-hairline);
-  padding-block: 2.25rem;
-  font-size: 0.84rem;
-  color: var(--ink-muted);
-}
-
-.footer-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.footer-disclaimer {
-  margin: 1rem 0 0;
-  font-size: 0.74rem;
-  line-height: 1.5;
-}
-
-/* ==========================================================================
-   8. Hidden-by-Default Dashboard & For Learners Overlay Modal
-   ========================================================================== */
-.insights-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(0.75rem, 2.5vw, 2rem);
-  background: rgba(20, 20, 20, 0.58);
-  backdrop-filter: blur(6px);
-}
-
-.insights-modal.is-open {
-  display: flex;
-}
-
-.insights-dialog {
-  width: min(1040px, 100%);
-  max-height: 90vh;
-  overflow-y: auto;
-  background: var(--bg-page);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-modal);
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-}
-
-.insights-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1.1rem;
-  border-bottom: 1px solid var(--border-hairline);
-  margin-bottom: 1.75rem;
-}
-
-.insights-section-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 0.5rem;
-}
-
-/* Dream-Dashboard Tablet inside Modal */
 .dashboard-split {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
@@ -824,25 +957,24 @@ a {
   text-align: center;
 }
 
-/* For Learners Grid inside Modal */
 .learners-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.15rem;
+  gap: 1.25rem;
 }
 
 .learner-card {
   background: var(--bg-card);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  padding: 1rem;
+  padding: 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
 }
 
 .learner-photo {
-  height: 190px;
+  height: 210px;
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
   display: flex;
@@ -852,27 +984,27 @@ a {
 }
 
 .learner-photo img {
-  height: 185px;
+  height: 205px;
   width: auto;
   object-fit: cover;
   filter: grayscale(1) contrast(1.08);
   mix-blend-mode: multiply;
 }
 
-.learner-card h4 {
+.learner-card h3 {
   font-family: var(--font-display);
-  font-size: 1.02rem;
+  font-size: 1.05rem;
   margin: 0;
 }
 
 .learner-card p {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   color: var(--ink-secondary);
 }
 
 /* ==========================================================================
-   9. Slide-Over Pre-Order Bag Drawer
+   Slide-Over Pre-Order Bag Drawer & Toast
    ========================================================================== */
 .drawer-backdrop {
   position: fixed;
@@ -979,7 +1111,9 @@ a {
   position: fixed;
   bottom: 24px;
   left: 50%;
-  transform: translate(-50%, 120%);
+  transform: translate(-50%, calc(100% + 48px));
+  opacity: 0;
+  pointer-events: none;
   background: var(--ink);
   color: var(--bg-page);
   padding: 0.7rem 1.2rem;
@@ -987,27 +1121,34 @@ a {
   font-family: var(--font-mono);
   font-size: 0.76rem;
   z-index: 120;
-  transition: transform 0.25s var(--ease-editorial);
+  transition: transform 0.25s var(--ease-editorial), opacity 0.2s ease;
 }
 
 .toast.is-visible {
   transform: translate(-50%, 0);
+  opacity: 1;
 }
 
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 960px) {
-  .about-split,
-  .product-grid,
+  .split-2,
+  .shop-dark-card,
   .dashboard-split,
   .learners-grid,
-  .stepper-track {
+  .reviews-grid,
+  .stepper-track,
+  .eeg-readout {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 760px) {
+  .header-actions .btn--dark {
+    display: none;
+  }
+
   .nav-links {
     display: none;
   }
@@ -1016,21 +1157,48 @@ a {
     display: flex;
     flex-direction: column;
     position: absolute;
-    top: 70px;
+    top: 68px;
     left: 0;
     right: 0;
     background: var(--bg-page);
-    padding: 1.15rem var(--gutter);
+    padding: 1rem var(--gutter);
     border-bottom: 1px solid var(--border-hairline);
     align-items: flex-start;
+    gap: 0.75rem;
   }
 
   .mobile-menu-btn {
     display: inline-flex;
   }
 
-  .hero-image-pair {
+  .home-media-pair {
+    grid-template-columns: repeat(2, minmax(0, 165px));
+    gap: 0.75rem;
+  }
+
+  .home-img-frame img {
+    height: 155px;
+  }
+
+  .eeg-lane {
+    grid-template-columns: 60px 1fr;
+  }
+
+  .receptive-window-badge {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .alarm-track {
     grid-template-columns: 1fr;
-    max-width: 340px;
+    gap: 0.85rem;
+  }
+
+  .alarm-track::before {
+    display: none;
+  }
+
+  .alarm-node {
+    flex-direction: row;
   }
 }

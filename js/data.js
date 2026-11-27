@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SOMNIFY Storefront Data — Hardware SKUs, Telemetry & Interactive Decks
+   SOMNIFY Storefront Data — Hardware SKUs, Telemetry, Steps & Reviews
    ========================================================================== */
 
 export const BUNDLES = [
@@ -9,7 +9,6 @@ export const BUNDLES = [
     subtitle: 'Earbuds + Charging Pebble + Zero-Gravity Fit Kit + 3-Mo App',
     price: 249,
     compareAt: 299,
-    badge: 'Most Popular',
   },
   {
     id: 'pro',
@@ -17,7 +16,6 @@ export const BUNDLES = [
     subtitle: 'Earbuds + UV Travel Dock + Lifetime Dream-Dashboard Pro',
     price: 299,
     compareAt: 369,
-    badge: 'Best Value',
   },
   {
     id: 'duo',
@@ -25,7 +23,6 @@ export const BUNDLES = [
     subtitle: 'Two Somnify Core Units + Shared Study Deck Sync + 12-Mo Pro',
     price: 449,
     compareAt: 598,
-    badge: 'Save $149',
   },
 ];
 
@@ -44,27 +41,27 @@ export const EEG_STAGES = [
   {
     id: 'awake',
     label: 'AWAKE',
-    color: '#71717A',
+    color: '#76726A',
     receptive: false,
     badge: 'AUDIO MUTED',
     freq: '14–30 Hz Beta',
     db: '0 dB (Standby)',
     playbackState: 'Waiting for sleep onset',
     description:
-      'Active waking brainwaves detected. Neuro-acoustic playback stays completely silent so you drift off naturally without distraction.',
+      'Active waking brainwaves detected. Neuro-acoustic playback stays silent so you fall asleep naturally.',
     pattern: 'shallow',
   },
   {
     id: 'light',
     label: 'LIGHT',
-    color: '#3F3F46',
+    color: '#44423D',
     receptive: false,
     badge: 'MONITORING',
     freq: '8–12 Hz Alpha / Theta',
     db: '0 dB (Buffered)',
     playbackState: 'Pre-loading cue cadence',
     description:
-      'Transitional N1/N2 stage. Embedded ear-canal EEG tracks spindle onset and prepares low-volume acoustic framing without disturbing sleep.',
+      'Transitional N1/N2 stage. Embedded ear-canal EEG tracks spindle onset without playing audio yet.',
     pattern: 'medium',
   },
   {
@@ -77,7 +74,7 @@ export const EEG_STAGES = [
     db: '24 dB Soft Fade-In',
     playbackState: 'Slow-wave consolidation active',
     description:
-      'Slow-wave Delta sleep: the hippocampus replays daytime declarative facts to neocortical storage. Gentle cues fade in during upward phase peaks.',
+      'Slow-wave Delta sleep: gentle acoustic cues fade in during receptive peaks to reinforce core concepts.',
     pattern: 'deep',
   },
   {
@@ -90,7 +87,7 @@ export const EEG_STAGES = [
     db: '22 dB Cadence Whisper',
     playbackState: 'Pattern & language synthesis',
     description:
-      'REM sleep binds novel vocabulary, rhythm, and cross-concept associations. Playback recedes cleanly before micro-arousals.',
+      'REM sleep binds vocabulary cadence and associations. Playback recedes cleanly before micro-arousals.',
     pattern: 'rem',
   },
 ];
@@ -100,8 +97,6 @@ export const DASHBOARD_NIGHTS = {
     id: 'chem',
     label: 'Organic Chemistry',
     clock: 'NIGHT / 07:42',
-    syncStatus: 'APP ↔ EARBUDS • SYNCED 07:42',
-    summary: '94% retention score across 4 receptive windows',
     points: [
       { hour: '23', depth: 20, absorption: 5, stage: 'Light N1', topic: 'Baseline Silence', note: 'Sleep onset detected at 23:14. Audio held at 0 dB.' },
       { hour: '01', depth: 65, absorption: 36, stage: 'Deep N3', topic: 'Stereochemistry & Chirality', note: 'Delta window #1: 38 min gentle acoustic reinforcement.' },
@@ -114,8 +109,6 @@ export const DASHBOARD_NIGHTS = {
     id: 'spanish',
     label: 'Spanish C1 Cadence',
     clock: 'NIGHT / 07:18',
-    syncStatus: 'APP ↔ EARBUDS • SYNCED 07:18',
-    summary: '48 subjunctive idioms reinforced in REM',
     points: [
       { hour: '23', depth: 18, absorption: 6, stage: 'Light N1', topic: 'Ambient Drift', note: 'Zero-gravity seal calibrated; passive monitoring.' },
       { hour: '01', depth: 58, absorption: 42, stage: 'Deep N3', topic: 'Connector Phrases & Prepositions', note: 'Slow-wave lexical anchoring active.' },
@@ -128,8 +121,6 @@ export const DASHBOARD_NIGHTS = {
     id: 'aws',
     label: 'Cloud Architecture',
     clock: 'NIGHT / 06:55',
-    syncStatus: 'APP ↔ EARBUDS • SYNCED 06:55',
-    summary: '3 certification domains consolidated overnight',
     points: [
       { hour: '23', depth: 24, absorption: 8, stage: 'Light N1', topic: 'Sleep Onset', note: 'EEG baseline locked within 11 minutes.' },
       { hour: '01', depth: 70, absorption: 48, stage: 'Deep N3', topic: 'IAM & Zero-Trust Boundaries', note: 'Declarative policy pairs reinforced in Delta sleep.' },
@@ -146,7 +137,7 @@ export const ALARM_PHASES = [
     label: 'SLEEP',
     time: '23:10',
     title: 'Zero-Disturbance Sleep Onset',
-    detail: 'Ear-canal EEG confirms Alpha-to-Theta transition. Silicone cradle settles flush against your pillow with zero audio output.',
+    detail: 'Ear-canal EEG confirms sleep onset while earbuds stay silent.',
     recapLine: '"Onset baseline stable. Acoustic buffer primed."',
   },
   {
@@ -154,7 +145,7 @@ export const ALARM_PHASES = [
     label: 'DEEP',
     time: '01:05',
     title: 'Slow-Wave Memory Consolidation',
-    detail: 'Delta waves (0.5–4 Hz) trigger ultra-soft 24 dB playback synced to slow oscillation peaks for durable fact retention.',
+    detail: 'Delta waves trigger soft 24 dB playback aligned to slow oscillation peaks.',
     recapLine: '"Core definitions reinforced across 38 minutes of N3 Delta."',
   },
   {
@@ -162,7 +153,7 @@ export const ALARM_PHASES = [
     label: 'REM',
     time: '04:40',
     title: 'REM Synthesis & Pattern Binding',
-    detail: 'During REM bursts, Somnify weaves cadence, language rhythm, and conceptual links, fading out immediately if micro-arousal occurs.',
+    detail: 'During REM bursts, Somnify reinforces cadence and conceptual links.',
     recapLine: '"48 audio cues completed with 0 sleep-stage interruptions."',
   },
   {
@@ -170,16 +161,16 @@ export const ALARM_PHASES = [
     label: 'OPTIMAL WAKE',
     time: '07:42',
     title: 'Cycle-Boundary Gentle Awakening',
-    detail: 'Instead of jarring alarms mid-Deep sleep, Somnify detects your light transition window (07:30–07:50) and wakes you at 07:42.',
-    recapLine: '"Good morning. You completed 5 full cycles — zero grogginess."',
+    detail: 'Somnify detects your light morning edge (07:30–07:50) and wakes you at 07:42.',
+    recapLine: '"Good morning. 5 full cycles completed — zero grogginess."',
   },
   {
     id: 'recap',
     label: '5 MIN RECAP',
     time: '07:43',
     title: 'Sharp 5-Minute Morning Audio Brief',
-    detail: 'While nocturnal neural pathways are still warm, a crisp 5-minute morning recap locks overnight familiarity into conscious recall.',
-    recapLine: '"Recap 01/05: Yesterday you studied SN1 vs. SN2 kinetics — remember polar protic solvents stabilize carbocations..."',
+    detail: 'A crisp 5-minute recap anchors overnight familiarity into conscious recall.',
+    recapLine: '"Recap 01/05: SN1 vs. SN2 kinetics — polar protic solvents stabilize carbocations."',
   },
 ];
 
@@ -189,39 +180,77 @@ export const QUIET_MOMENTS = [
     title: 'SETUP',
     short: 'Choose notes or a lecture.',
     heading: 'Queue tonight’s study deck in 30 seconds.',
-    body: 'Import lecture audio, flashcard summaries, or language tracks into the Dream-Dashboard app. Somnify automatically shapes pacing and warm acoustic EQ for sleep.',
-    telemetry: 'DECK SIZE: 42 MIN • EQ PROFILE: NOCTURNAL WARM (22–24 dB)',
+    body: 'Pick lecture notes, flashcards, or language tracks in the Dream-Dashboard app.',
   },
   {
     num: '02',
     title: 'SLEEP',
     short: 'Sensors map your cycles.',
     heading: 'Fall asleep in complete silence.',
-    body: 'Gold-plated micro-EEG contacts inside the body-temperature silicone tips read your brainwave stages continuously without headbands or chest straps.',
-    telemetry: 'EEG SAMPLING: 256 Hz • SIDE-SLEEPER PROFILE: FLUSH 4.2 MM',
+    body: 'Gold-plated micro-EEG contacts track sleep stages continuously from inside the ear.',
   },
   {
     num: '03',
     title: 'AUDIO PLAY',
     short: 'Content enters gently.',
     heading: 'Precision playback inside receptive windows.',
-    body: 'Only when Deep Delta or REM Theta stability is confirmed does audio fade in smoothly. Any stir or lighter stage immediately ramps volume back to zero.',
-    telemetry: 'ACTIVE WINDOW: DEEP N3 / REM • LATENCY: 12 MS FADE-GUARD',
+    body: 'Audio fades in only during Deep & REM stability and drops to zero if you stir.',
   },
   {
     num: '04',
     title: 'SMART ALARM',
     short: 'Wake at the right edge.',
     heading: 'Rise at the natural end of a sleep cycle.',
-    body: 'Somnify tracks your final morning cycle and initiates a gradual acoustic chime during light sleep so you never wake up with sleep inertia.',
-    telemetry: 'WAKE WINDOW: 07:30–07:50 • OPTIMAL TRIGGER: 07:42',
+    body: 'Gentle morning chime fires during light sleep so you wake clear-headed.',
   },
   {
     num: '05',
     title: 'REVIEW',
     short: 'See what landed.',
     heading: '5-minute recap + Dream-Dashboard scorecard.',
-    body: 'Listen to your concise 5-minute morning brief over coffee and inspect exactly which topics aligned with peak sleep depth overnight.',
-    telemetry: 'MORNING RECAP: 05:00 • NIGHTLY ABSORPTION REPORT READY',
+    body: 'Hear your 5-minute recap and review overnight depth vs. absorption curves.',
+  },
+];
+
+export const REVIEWS = [
+  {
+    id: 'rev-1',
+    category: 'students',
+    badge: 'Medical Student • USMLE Prep',
+    name: 'Maya Patel',
+    rating: '5.0',
+    quote:
+      'Stopped sacrificing sleep before pharmacology blocks. Hearing mechanisms quietly during Deep sleep made morning recall effortless.',
+    metric: '+31% practice block recall • 7h 45m avg sleep',
+  },
+  {
+    id: 'rev-2',
+    category: 'professionals',
+    badge: 'Cloud Architect • AWS Certification',
+    name: 'Daniel Cho',
+    rating: '4.9',
+    quote:
+      'After 9-hour engineering days I had zero energy for late-night reading. Somnify let me reinforce IAM and failover patterns while sleeping.',
+    metric: 'Passed SAP-C02 • Zero all-nighters',
+  },
+  {
+    id: 'rev-3',
+    category: 'languages',
+    badge: 'Language Learner • Spanish C1',
+    name: 'Elena Morales',
+    rating: '5.0',
+    quote:
+      'As a side sleeper I expected ear soreness, but the silicone cushion disappears completely against my pillow. The 5-minute morning recap locks idioms in.',
+    metric: '48 idioms/night • Side-sleeper verified',
+  },
+  {
+    id: 'rev-4',
+    category: 'students',
+    badge: 'Law Student • Bar Review',
+    name: 'Jordan Brooks',
+    rating: '4.8',
+    quote:
+      'Dream-Dashboard shows the exact hour my REM cues played. Waking at the cycle edge instead of a harsh alarm changed my mornings.',
+    metric: '0 sleep disruptions logged across 30 nights',
   },
 ];

@@ -1,9 +1,9 @@
 /* ==========================================================================
-   SOMNIFY Main Entry — Stepper, FAQs, Insights Modal & Store Initialization
+   SOMNIFY Multi-View Router & Interactive Views
    ========================================================================== */
 
-import { QUIET_MOMENTS } from './data.js';
-import { initDreamDashboard } from './charts.js';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS } from './data.js';
+import { initEegLab, initDreamDashboard } from './charts.js';
 import { initStore } from './store.js';
 
 function createToastController() {
@@ -14,8 +14,105 @@ function createToastController() {
     toast.textContent = msg;
     toast.classList.add('is-visible');
     clearTimeout(timer);
-    timer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+    timer = setTimeout(() => toast.classList.remove('is-visible'), 2500);
   };
+}
+
+function initViewRouter() {
+  const views = document.querySelectorAll('[data-view]');
+  const navLinks = document.getElementById('nav-links');
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const validViews = new Set(['home', 'how-it-works', 'reviews', 'shop', 'dashboard-learners']);
+
+  function setView(viewName, updateHash = true) {
+    const target = validViews.has(viewName) ? viewName : 'home';
+
+    views.forEach((el) => {
+      const match = el.dataset.view === target;
+      el.classList.toggle('is-active', match);
+      el.setAttribute('aria-hidden', String(!match));
+    });
+
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.nav === target);
+    });
+
+    navLinks?.classList.remove('is-open');
+
+    if (updateHash) {
+      const nextHash = target === 'home' ? '#home' : `#${target}`;
+      if (window.location.hash !== nextHash) {
+        history.replaceState(null, '', nextHash);
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-nav]');
+    if (!trigger) return;
+    e.preventDefault();
+    setView(trigger.dataset.nav);
+  });
+
+  menuBtn?.addEventListener('click', () => {
+    navLinks?.classList.toggle('is-open');
+  });
+
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#', '');
+    setView(validViews.has(hash) ? hash : 'home', false);
+  });
+
+  const initial = window.location.hash.replace('#', '');
+  setView(validViews.has(initial) ? initial : 'home', false);
+
+  return setView;
+}
+
+function initSmartAlarmTimeline() {
+  const track = document.getElementById('alarm-track');
+  const detail = document.getElementById('alarm-detail-bar');
+  if (!track || !detail) return;
+
+  let activeIdx = 3;
+
+  function render() {
+    const phase = ALARM_PHASES[activeIdx];
+    track.innerHTML = ALARM_PHASES.map(
+      (p, idx) => `
+      <button type="button" class="alarm-node ${idx === activeIdx ? 'is-active' : ''}" data-phase="${p.id}" data-idx="${idx}">
+        <div class="alarm-dot"></div>
+        <span>${p.label}</span>
+      </button>
+    `
+    ).join('');
+
+    detail.innerHTML = `
+      <div style="flex:1 1 300px;">
+        <div class="mono-num" style="font-size:0.72rem;color:var(--accent);font-weight:600;">
+          ${phase.time} • ${phase.label}
+        </div>
+        <strong style="display:block;font-family:var(--font-display);font-size:1rem;margin-top:0.2rem;">
+          ${phase.title}
+        </strong>
+        <p style="margin:0.3rem 0 0;font-size:0.86rem;color:var(--ink-secondary);">${phase.detail}</p>
+      </div>
+      <div class="mono-num" style="flex:0 1 320px;background:var(--bg-card);border:1px solid var(--border-hairline);padding:0.75rem 0.95rem;border-radius:var(--radius-xs);font-size:0.76rem;">
+        ${phase.recapLine}
+      </div>
+    `;
+  }
+
+  track.addEventListener('click', (e) => {
+    const node = e.target.closest('[data-idx]');
+    if (!node) return;
+    activeIdx = Number(node.dataset.idx);
+    render();
+  });
+
+  render();
 }
 
 function initQuietMomentsStepper() {
@@ -40,14 +137,14 @@ function initQuietMomentsStepper() {
     ).join('');
 
     panel.innerHTML = `
-      <div style="flex:1 1 360px;">
-        <div class="mono-num" style="font-size:0.74rem;color:var(--accent);font-weight:600;margin-bottom:0.3rem;">
+      <div style="flex:1 1 340px;">
+        <div class="mono-num" style="font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:0.25rem;">
           MOMENT ${m.num} / 05 — ${m.title}
         </div>
-        <h3 class="display-md" style="margin-bottom:0.35rem;">${m.heading}</h3>
-        <p style="margin:0;color:var(--ink-secondary);font-size:0.92rem;">${m.body}</p>
+        <h3 class="display-md" style="margin-bottom:0.3rem;">${m.heading}</h3>
+        <p style="margin:0;color:var(--ink-secondary);font-size:0.9rem;">${m.body}</p>
       </div>
-      <div style="display:flex;gap:0.5rem;">
+      <div style="display:flex;gap:0.45rem;">
         <button type="button" class="btn btn--outline btn--sm" id="moment-prev">← Prev</button>
         <button type="button" class="btn btn--dark btn--sm" id="moment-next">Next →</button>
       </div>
@@ -74,73 +171,66 @@ function initQuietMomentsStepper() {
   render();
 }
 
-function initInsightsModal() {
-  const modal = document.getElementById('insights-modal');
-  const openBtn = document.getElementById('open-insights-btn');
-  const closeBtn = document.getElementById('close-insights-btn');
-  if (!modal || !openBtn) return;
+function initReviewsView() {
+  const filtersRoot = document.getElementById('review-filters');
+  const gridRoot = document.getElementById('reviews-grid');
+  if (!filtersRoot || !gridRoot) return;
 
-  function openModal() {
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('modal-open');
+  const categories = [
+    { id: 'all', label: 'All' },
+    { id: 'students', label: 'Students' },
+    { id: 'professionals', label: 'Professionals' },
+    { id: 'languages', label: 'Languages' },
+  ];
+
+  let activeCat = 'all';
+
+  function render() {
+    filtersRoot.innerHTML = categories
+      .map(
+        (c) => `
+      <button type="button" class="filter-btn ${c.id === activeCat ? 'is-active' : ''}" data-cat="${c.id}">
+        ${c.label}
+      </button>
+    `
+      )
+      .join('');
+
+    const items = activeCat === 'all' ? REVIEWS : REVIEWS.filter((r) => r.category === activeCat);
+    gridRoot.innerHTML = items
+      .map(
+        (r) => `
+      <article class="review-card">
+        <div class="review-meta">
+          <span>${r.badge}</span>
+          <span>★ ${r.rating}</span>
+        </div>
+        <p class="review-quote">“${r.quote}”</p>
+        <div style="font-weight:600;font-size:0.9rem;">${r.name}</div>
+        <div class="review-metric">${r.metric}</div>
+      </article>
+    `
+      )
+      .join('');
   }
 
-  function closeModal() {
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
-  }
-
-  openBtn.addEventListener('click', openModal);
-  closeBtn?.addEventListener('click', closeModal);
-
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('is-open')) {
-      closeModal();
-    }
-  });
-}
-
-function initFaqs() {
-  const list = document.getElementById('faq-list');
-  if (!list) return;
-
-  list.addEventListener('click', (e) => {
-    const btn = e.target.closest('.faq-q');
+  filtersRoot.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cat]');
     if (!btn) return;
-    const item = btn.closest('.faq-item');
-    const isOpen = item.classList.contains('is-open');
-    list.querySelectorAll('.faq-item').forEach((el) => el.classList.remove('is-open'));
-    if (!isOpen) item.classList.add('is-open');
-  });
-}
-
-function initNavigation() {
-  const menuBtn = document.getElementById('mobile-menu-btn');
-  const navLinks = document.getElementById('nav-links');
-
-  menuBtn?.addEventListener('click', () => {
-    navLinks?.classList.toggle('is-open');
+    activeCat = btn.dataset.cat;
+    render();
   });
 
-  navLinks?.addEventListener('click', (e) => {
-    if (e.target.tagName === 'A') {
-      navLinks.classList.remove('is-open');
-    }
-  });
+  render();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   const showToast = createToastController();
+  initViewRouter();
+  initEegLab();
   initDreamDashboard();
+  initSmartAlarmTimeline();
   initQuietMomentsStepper();
-  initInsightsModal();
-  initFaqs();
+  initReviewsView();
   initStore(showToast);
-  initNavigation();
 });
