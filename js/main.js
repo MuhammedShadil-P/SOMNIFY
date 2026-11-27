@@ -33,6 +33,8 @@ function initViewRouter() {
       el.setAttribute('aria-hidden', String(!match));
     });
 
+    document.body.classList.toggle('is-home', target === 'home');
+
     document.querySelectorAll('[data-nav]').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.nav === target);
     });
