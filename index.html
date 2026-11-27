@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SOMNIFY — Your Nocturnal Classroom | Learn Quietly. Wake Ready.</title>
+  <title>SOMNIFY — Learn Quietly While You Sleep</title>
   <meta
     name="description"
     content="Somnify smart sleep-learning earbuds use embedded EEG sleep-cycle sensing and gentle neuro-acoustic playback during receptive Deep and REM sleep windows."
@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles/tokens.css" />
@@ -19,28 +19,27 @@
 </head>
 <body>
 
-  <!-- 1. Top Navigation Bar -->
+  <!-- 1. Top Bar -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand-mark" aria-label="Somnify Home">
-        <span class="brand-dot" aria-hidden="true"></span>
+      <a href="#home" class="brand-mark" aria-label="Somnify Home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="#141414" stroke-width="2" />
+          <circle cx="12" cy="12" r="3.5" fill="#1D4ED8" />
+        </svg>
         <span>SOMNIFY</span>
       </a>
 
       <nav class="nav-links" id="nav-links" aria-label="Primary Navigation">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
         <a href="#how-it-works">How It Works</a>
-        <a href="#science">Science</a>
-        <a href="#dashboard">Dashboard</a>
-        <a href="#learners">For Learners</a>
-        <a href="#preorder">Pre-Order</a>
+        <a href="#product">Product</a>
+        <a href="#faqs">FAQs</a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="cart-trigger" id="cart-trigger" aria-label="Open pre-order bag">
-          <span>Bag</span>
-          <span class="cart-badge" id="cart-badge">0</span>
-        </button>
-        <a href="#preorder" class="btn btn--primary btn--sm">Pre-Order Now</a>
+        <a href="#product" class="btn btn--dark btn--sm">Pre-Order</a>
         <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">
           ☰
         </button>
@@ -48,742 +47,311 @@
     </div>
   </header>
 
-  <main id="top">
+  <main>
 
-    <!-- 2. Hero Section (Clean Studio Split + NOVAIRE Frosted Quick-Buy Pill) -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="hero-kicker">
-            <span class="batch-pill">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              GEN 1 PRE-ORDER • EMBEDDED EEG
-            </span>
-          </div>
-
-          <h1 class="display-xl">
-            YOUR<br />
-            NOCTURNAL<br />
-            <span class="text-accent">CLASSROOM.</span>
-          </h1>
-          <div class="hero-tagline">LEARN QUIETLY. WAKE READY.</div>
-
-          <p class="hero-question">
-            Why pull an all-nighter when your dreams can do the studying?
-          </p>
-          <p class="hero-subcopy">
-            Somnify pairs flush, body-temperature silicone earbuds with real-time ear-canal EEG
-            sensing—delivering ultra-soft neuro-acoustic playback exclusively inside receptive
-            Deep and REM sleep windows without disturbing recovery.
-          </p>
-
-          <div class="hero-ctas">
-            <a href="#preorder" class="btn btn--accent">Pre-Order Now — $249 →</a>
-            <a href="#how-it-works" class="btn btn--ghost">See How It Works</a>
-          </div>
-        </div>
-
-        <div class="hero-stage">
-          <div class="hero-index-marker" aria-hidden="true">
-            <strong>01</strong>
-            <span>03</span>
-            <span class="hero-index-line"></span>
-            <span>↓</span>
-          </div>
-
-          <div class="hero-viewport">
-            <img
-              src="./assets/hero-earbuds.jpg"
-              alt="Matte black Somnify sleep-learning earbuds and pebble charging case with cobalt blue LED strip"
-            />
-          </div>
-
-          <!-- Frosted Glass Product Pill (NOVAIRE Reference) -->
-          <div class="hero-quick-card" aria-label="Quick Pre-Order Card">
-            <div class="quick-thumb">
-              <img src="./assets/hero-earbuds.jpg" alt="" />
-            </div>
-            <div class="quick-card-info">
-              <span class="quick-card-title">SOMNIFY CORE GEN 1</span>
-              <span class="quick-card-meta">EEG Sleep-Sync • Zero-Gravity Silicone</span>
-            </div>
-            <div class="quick-card-cta">
-              <span class="quick-card-price">$249</span>
-              <button type="button" class="btn btn--primary btn--sm" id="hero-quick-add">
-                Pre-Order
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. USP Strip (4-Column Minimalist Feature Bar) -->
-    <section class="usp-strip" aria-label="Core Features at a Glance">
-      <div class="container usp-grid">
-        <div class="usp-item">
-          <div class="usp-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-            </svg>
-          </div>
-          <div>
-            <h3>Zero-Gravity Comfort</h3>
-            <p>Body-temperature silicone flush-engineered for all-night side sleepers.</p>
-          </div>
-        </div>
-
-        <div class="usp-item">
-          <div class="usp-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M3 12h4l3-7 4 14 3-7h4" />
-            </svg>
-          </div>
-          <div>
-            <h3>EEG Sleep-Cycle Sensing</h3>
-            <p>Real-time sleep staging activates audio only in receptive learning windows.</p>
-          </div>
-        </div>
-
-        <div class="usp-item">
-          <div class="usp-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="4" y="4" width="16" height="16" rx="3" />
-              <path d="M8 15l3-4 3 2 3-5" />
-            </svg>
-          </div>
-          <div>
-            <h3>Dream-Dashboard App</h3>
-            <p>Track sleep depth curves and inspect exactly which topics landed overnight.</p>
-          </div>
-        </div>
-
-        <div class="usp-item">
-          <div class="usp-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="13" r="8" />
-              <path d="M12 9v4l2.5 2.5" />
-              <path d="M9 2h6" />
-            </svg>
-          </div>
-          <div>
-            <h3>Smart Alarm + 5-Min Recap</h3>
-            <p>Wake cleanly at a cycle boundary followed by a sharp morning recap.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Problems vs. Sleep-Sync Comparison + Untapped 33% (Mr. L "About" Rhythm) -->
-    <section class="section section--stone" id="problems">
+    <!-- 2. Minimal Centered Hero -->
+    <section class="hero" id="home">
       <div class="container">
-        <div class="about-grid">
-          <div class="venn-card is-synced" id="venn-card">
-            <div class="venn-toggle" role="group" aria-label="Compare study modes">
-              <button type="button" data-venn-mode="traditional">Traditional Study</button>
-              <button type="button" class="is-active" data-venn-mode="sync">Sleep-Sync Mode</button>
-            </div>
+        <div class="hero-center">
+          <p class="hero-eyebrow">Learn quietly while you sleep</p>
+          <h1 class="display-hero">SOMNIFY</h1>
 
-            <div class="venn-stage" aria-hidden="true">
-              <div class="venn-circle venn-study">Study<br />Time</div>
-              <div class="venn-circle venn-sleep">Sleep<br />Time</div>
-            </div>
-
-            <div class="compare-cards">
-              <div class="compare-box compare-box--trad">
-                <h4>TRADITIONAL STUDY</h4>
-                <ul>
-                  <li>• All-nighter cramming</li>
-                  <li>• Morning fatigue</li>
-                  <li>• Fading recall</li>
-                </ul>
-              </div>
-              <div class="compare-box compare-box--sync">
-                <h4>SLEEP-SYNC</h4>
-                <ul>
-                  <li>• Rested</li>
-                  <li>• Learned</li>
-                  <li>• Ready</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <span class="eyebrow">Why Sleep-Sync</span>
-            <h2 class="display-lg" style="margin-top:0.65rem;">
-              We believe in working <span class="text-accent">with biology,</span> not against it.
-            </h2>
-            <p class="lead" style="margin-top:1rem;">
-              In an age of infinite information but limited time, cramming sacrifices sleep — the
-              brain’s true memory processing tool.
-            </p>
-
-            <div class="problem-pills">
-              <span class="problem-pill">01 All-nighters</span>
-              <span class="problem-pill">02 Sleep deprivation</span>
-              <span class="problem-pill">03 Memory burnout</span>
-              <span class="problem-pill">04 Brain against biology</span>
-            </div>
-
-            <div class="stat-row">
-              <div class="stat-item">
-                <strong>~33%</strong>
-                <span>Untapped daily sleep hours</span>
-              </div>
-              <div class="stat-item">
-                <strong>256 Hz</strong>
-                <span>Continuous ear-canal EEG</span>
-              </div>
-              <div class="stat-item">
-                <strong>4.2 mm</strong>
-                <span>Flush side-sleeper profile</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pillars-row">
-          <div class="pillar-card">
-            <div class="pillar-num">01 / UNTAPPED HORIZON</div>
-            <h4>Unlocking the Untapped 33%</h4>
-            <p>
-              We spend roughly 8 hours a day sleeping — one-third of our lives offline. Sleep-Sync
-              reclaims that lost window without stealing from your waking day.
-            </p>
-          </div>
-          <div class="pillar-card">
-            <div class="pillar-num">02 / SUSTAINABLE AMBITION</div>
-            <h4>Ending Burnout Culture</h4>
-            <p>
-              Prioritize physical and mental health without sacrificing performance; absorb dense
-              material without pulling destructive all-nighters.
-            </p>
-          </div>
-          <div class="pillar-card">
-            <div class="pillar-num">03 / NEURAL CONSOLIDATION</div>
-            <h4>Working With Biology</h4>
-            <p>
-              Deep Sleep and REM naturally organize and consolidate memories. Sleep-Sync supports
-              that natural save-file process instead of forcing an exhausted brain.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. The Science & Hardware (APEX Vertical Focal Band + Interactive EEG Lab) -->
-    <section class="section section--white" id="science">
-      <div class="container">
-        <div class="apex-hardware-band">
-          <div class="apex-band-grid">
-            <div class="apex-left">
-              <span class="eyebrow eyebrow--accent">Hardware Architecture</span>
-              <h2 class="display-lg" style="margin-top:0.65rem;">
-                THE SCIENCE OF SLEEP LEARNING.
-              </h2>
-              <p class="lead" style="margin-top:0.85rem;font-size:0.98rem;">
-                Embedded EEG sensors map sleep depth in real time. Neuro-acoustic playback fades in
-                only during receptive Deep and REM windows — then recedes before disturbing
-                recovery.
-              </p>
-            </div>
-
-            <div class="apex-center-column">
+          <div class="hero-image-pair">
+            <div class="hero-img-card">
               <img
-                src="./assets/exploded-hardware.jpg"
-                alt="Exploded technical architecture of Somnify earbud showing silicone tip, micro-driver, gold EEG ring, battery, and shell"
+                src="./assets/hero-earbuds.jpg"
+                alt="Matte-black Somnify sleep-learning earbuds and charging case with blue LED accents"
               />
             </div>
-
-            <div class="apex-right">
-              <div class="apex-specs">
-                <div class="apex-spec-item">
-                  <span>Bio-Sensor Array</span>
-                  <strong>Dual In-Ear Gold EEG Contacts</strong>
-                </div>
-                <div class="apex-spec-item">
-                  <span>Acoustic Ceiling</span>
-                  <strong>22–26 dB Adaptive Whisper Guard</strong>
-                </div>
-                <div class="apex-spec-item">
-                  <span>Overnight Runtime</span>
-                  <strong>11h Continuous + 36h Case</strong>
-                </div>
-                <div class="apex-spec-item">
-                  <span>Ergonomic Profile</span>
-                  <strong>3.1 g Shell • Safe &amp; Restorative</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="eeg-lab">
-          <div class="eeg-controls">
-            <div class="stage-pills" id="eeg-stage-pills" role="group" aria-label="Select sleep stage"></div>
-            <button type="button" class="btn btn--accent btn--sm" id="eeg-sim-btn">
-              Simulate Sleep Cycle
-            </button>
-          </div>
-
-          <div class="eeg-lanes" id="eeg-lanes"></div>
-          <p id="eeg-stage-desc" style="margin:0 0 1.25rem;color:var(--ink-secondary);font-size:0.94rem;"></p>
-          <div class="eeg-readout" id="eeg-readout"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Unfair Advantages & The Multiplier Effect (Mr. L Elevated Grid + Dark Banner) -->
-    <section class="section section--stone" id="advantages">
-      <div class="container">
-        <div class="advantages-split">
-          <div>
-            <span class="eyebrow">The Unfair Advantages</span>
-            <h2 class="display-lg" style="margin-top:0.65rem;">
-              Zero-Effort.<br />
-              Zero-Panic.<br />
-              <span class="text-accent">Zero-Screen.</span>
-            </h2>
-            <p class="lead" style="margin-top:1rem;">
-              Five compounding advantages engineered so you wake up sharper, calmer, and fully
-              rested.
-            </p>
-            <a href="#preorder" class="btn btn--ghost" style="margin-top:0.75rem;">
-              Explore Gen 1 Specs →
-            </a>
-          </div>
-
-          <div class="advantages-cards">
-            <article class="adv-card">
-              <div class="adv-card-head">
-                <span class="adv-num">01</span>
-                <span class="adv-arrow" aria-hidden="true">↗</span>
-              </div>
-              <div>
-                <h3>Zero-Effort Passive Learning</h3>
-                <p>Put in the earbuds, close your eyes, and let Sleep-Sync work while you rest.</p>
-              </div>
-            </article>
-
-            <article class="adv-card">
-              <div class="adv-card-head">
-                <span class="adv-num">02</span>
-                <span class="adv-arrow" aria-hidden="true">↗</span>
-              </div>
-              <div>
-                <h3>Eliminate Test Anxiety</h3>
-                <p>Deep familiarity replaces the panic of a blank mind during exams or talks.</p>
-              </div>
-            </article>
-
-            <article class="adv-card">
-              <div class="adv-card-head">
-                <span class="adv-num">03</span>
-                <span class="adv-arrow" aria-hidden="true">↗</span>
-              </div>
-              <div>
-                <h3>Screen-Free Intake</h3>
-                <p>Absorb dense material with zero eye strain, headaches, or blue-light insomnia.</p>
-              </div>
-            </article>
-
-            <article class="adv-card">
-              <div class="adv-card-head">
-                <span class="adv-num">04</span>
-                <span class="adv-arrow" aria-hidden="true">↗</span>
-              </div>
-              <div>
-                <h3>Compound Interest on Learning</h3>
-                <p>Study while awake, then layer Sleep-Sync at night to solidify the same pathways.</p>
-              </div>
-            </article>
-
-            <article class="adv-card adv-card--full">
-              <div class="adv-card-head">
-                <span class="adv-num">05 / THE MULTIPLIER EFFECT</span>
-                <span class="adv-arrow" aria-hidden="true">↗</span>
-              </div>
-              <div>
-                <h3>Better Physical Health &amp; Immunity</h3>
-                <p>
-                  Avoid all-nighters, protect a full 8 hours of sleep, and support stronger immunity,
-                  mood regulation, clearer skin, and higher daytime energy.
-                </p>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <div class="dark-callout-banner">
-          <div style="max-width:60ch;position:relative;z-index:1;">
-            <span class="eyebrow eyebrow--light">The Multiplier Effect</span>
-            <h3 class="display-md" style="margin-top:0.45rem;">
-              SOMNIFY turns rest into a <span class="text-accent-bright">learning multiplier</span> —
-              wake sharper without sacrificing health.
-            </h3>
-          </div>
-          <a href="#preorder" class="btn btn--accent" style="position:relative;z-index:1;">
-            Reserve Batch 01 →
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. Core Deep-Dive Modules -->
-    <section class="section section--white" id="dashboard">
-      <div class="container deep-dive-stack">
-
-        <!-- 7A: Zero-Gravity Comfort -->
-        <div class="module-block">
-          <div>
-            <span class="eyebrow eyebrow--accent">Side-Sleeper Ergonomics</span>
-            <h2 class="display-lg" style="margin-top:0.65rem;">
-              ZERO-GRAVITY COMFORT.
-            </h2>
-            <p class="lead" style="margin-top:1rem;">
-              Ultra-soft silicone adapts to body temperature. A flush, pressure-free profile stays
-              comfortable for side sleepers — all night long.
-            </p>
-            <div style="display:grid;gap:0.65rem;margin-top:1.35rem;font-size:0.9rem;color:var(--ink-secondary);">
-              <div>✓ Thermo-responsive medical-grade liquid silicone cushions</div>
-              <div>✓ Zero protrusion against firm or memory-foam pillows</div>
-              <div>✓ Breathable acoustic micro-vent eliminates ear-canal pressure</div>
-            </div>
-          </div>
-
-          <div class="comfort-gallery-card">
-            <img
-              src="./assets/zero-gravity-silicone.jpg"
-              alt="Somnify matte-black flush earbud cradled inside translucent frosted silicone cushion"
-            />
-          </div>
-        </div>
-
-        <!-- 7B: The Dream-Dashboard App -->
-        <div class="module-block module-block--reverse">
-          <div class="tablet-frame">
-            <div class="tablet-screen">
-              <div class="tablet-topbar">
-                <span class="night-clock" id="dashboard-clock">NIGHT / 07:42</span>
-                <div class="deck-switcher" id="deck-switcher" role="group" aria-label="Switch night study deck"></div>
-              </div>
-
-              <div class="chart-legend">
-                <span class="legend-item">
-                  <span class="legend-dot" style="background:var(--accent);"></span>
-                  Sleep depth
-                </span>
-                <span class="legend-item">
-                  <span class="legend-dot" style="background:var(--ink);"></span>
-                  Absorption
-                </span>
-              </div>
-
-              <div class="dashboard-chart-wrap">
-                <svg
-                  id="dashboard-chart-svg"
-                  class="dashboard-svg"
-                  viewBox="0 0 500 220"
-                  role="img"
-                  aria-label="Interactive chart of Sleep depth versus Absorption from 23:00 to 07:00"
-                ></svg>
-              </div>
-
-              <div class="hour-inspector">
-                <div id="hour-inspector-text"></div>
-                <button type="button" class="sync-orb" id="sync-orb-btn" title="Cycle overnight deck">
-                  <span>APP ↔ EARBUDS</span>
-                  <span style="font-size:0.56rem;opacity:0.75;margin-top:4px;">SWITCH DECK</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <span class="eyebrow">Dream-Dashboard App</span>
-            <h2 class="display-lg" style="margin-top:0.65rem;">
-              THE DREAM-DASHBOARD.
-            </h2>
-            <p class="lead" style="margin-top:1rem;">
-              Real-time sleep data meets knowledge tracking. Inspect receptive windows, playback
-              history, and topic absorption across every hour (`23`–`07`) in one precise nightly
-              view.
-            </p>
-            <p style="font-size:0.86rem;color:var(--ink-muted);margin-top:0.9rem;">
-              Click any hour pin (`23`, `01`, `03`, `05`, `07`) or switch study decks to inspect how
-              neuro-acoustic cues aligned with Deep &amp; REM depth.
-            </p>
-          </div>
-        </div>
-
-        <!-- 7C: Smart Alarm + Sharp Recap -->
-        <div class="smart-alarm-card">
-          <div class="alarm-top">
-            <div>
-              <span class="eyebrow eyebrow--accent">Cycle-Aligned Awakening</span>
-              <h2 class="display-lg" style="margin-top:0.65rem;">
-                SMART ALARM. SHARP RECAP.
-              </h2>
-              <p class="lead" style="margin-top:1rem;">
-                Wakes you gently at the optimal sleep-cycle end — then delivers a five-minute audio
-                recap while the night’s learning is still fresh.
-              </p>
-            </div>
-            <div class="morning-photo">
+            <div class="hero-img-card">
               <img
-                src="./assets/morning-wake.jpg"
-                alt="Rested learner stretching in morning sunlight wearing a discreet Somnify sleep earbud"
+                src="./assets/case-dark-glow.jpg"
+                alt="Open matte-black Somnify pebble charging case illuminating earbuds with blue LED accents"
               />
             </div>
           </div>
-
-          <div class="alarm-timeline">
-            <div class="alarm-track" id="alarm-track" role="group" aria-label="Smart Alarm sleep timeline"></div>
-            <div class="alarm-detail-bar" id="alarm-detail-bar"></div>
-          </div>
         </div>
 
+        <div class="hero-bottom-bar">
+          <div class="hero-bottom-left">
+            <p>Turn your 8 hours of sleep into study time.</p>
+            <a href="#product" class="btn btn--yellow btn--sm">Get Started</a>
+          </div>
+
+          <div class="hero-bottom-right">
+            <span class="tag-pill">EEG Sleep Sync</span>
+            <span class="tag-pill">Side-Sleeper Fit</span>
+            <span class="tag-pill">Zero All-Nighters</span>
+            <a href="#about" class="explore-link">Explore</a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 8. One Night. Five Quiet Moments. (Interactive Process Stepper) -->
-    <section class="section section--stone" id="how-it-works">
-      <div class="container">
-        <span class="eyebrow">A Simple Nocturnal Process</span>
-        <h2 class="display-lg" style="margin-top:0.65rem;">
-          ONE NIGHT. <span class="text-accent">FIVE QUIET MOMENTS.</span>
-        </h2>
+    <!-- 3. About (Calm Overview + Single Button for Dashboard & For Learners) -->
+    <section class="section" id="about">
+      <div class="container about-split">
+        <div class="about-copy">
+          <h2 class="display-lg">Work with biology, not against it.</h2>
+          <p>
+            Embedded ear-canal EEG senses when you enter receptive Deep and REM sleep windows.
+            Ultra-soft audio fades in gently—then recedes before disturbing recovery.
+          </p>
+          <button type="button" class="btn btn--dark" id="open-insights-btn">
+            Dashboard &amp; For Learners
+          </button>
+        </div>
 
+        <div class="about-points">
+          <div class="about-point">
+            <strong>Reclaim ~33% of Your Day</strong>
+            <span>Reinforce notes, concepts, and vocabulary overnight without late-night cramming.</span>
+          </div>
+          <div class="about-point">
+            <strong>Zero-Gravity Silicone Fit</strong>
+            <span>Flush 4.2 mm body-temperature silicone engineered to stay comfortable for side sleepers.</span>
+          </div>
+          <div class="about-point">
+            <strong>Smart Alarm + 5-Min Recap</strong>
+            <span>Wake gently at the end of a cycle with a concise five-minute morning recap.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. How It Works (Compact 5-Step Process) -->
+    <section class="section section--surface" id="how-it-works">
+      <div class="container">
+        <h2 class="display-lg">One night. Five quiet moments.</h2>
         <div class="stepper-track" id="stepper-track" role="tablist" aria-label="Five Quiet Moments"></div>
         <div class="moment-panel" id="moment-panel" role="tabpanel"></div>
       </div>
     </section>
 
-    <!-- 9. Target Audience Cards (NOVAIRE Collection Card Rhythm) -->
-    <section class="section section--white" id="learners">
-      <div class="container">
-        <div style="text-align:center;max-width:560px;margin-inline:auto;">
-          <span class="eyebrow">Built For Focused Minds</span>
-          <h2 class="display-lg" style="margin-top:0.55rem;">Find Your Study Rhythm.</h2>
-        </div>
-
-        <div class="audience-grid">
-          <article class="audience-card">
-            <div class="audience-media">
-              <img src="./assets/audience-student.jpg" alt="University student studying with textbooks and notebook" />
-              <div class="audience-pill-bar">
-                <span>HIGH-STAKES STUDENTS</span>
-                <span>+</span>
-              </div>
-            </div>
-            <h3>Exams &amp; Dense Syllabi</h3>
-            <p>Recall under pressure without sacrificing deep sleep before test day.</p>
-            <div class="audience-deck-chip">
-              Night Deck: USMLE Step 1 &amp; Organic Chemistry Synthesis
-            </div>
-          </article>
-
-          <article class="audience-card">
-            <div class="audience-media">
-              <img src="./assets/audience-professional.jpg" alt="Professional writing notes on clipboard" />
-              <div class="audience-pill-bar">
-                <span>UPSKILLING PROS</span>
-                <span>+</span>
-              </div>
-            </div>
-            <h3>Certifications &amp; New Roles</h3>
-            <p>Master technical briefings and frameworks after work hours effortlessly.</p>
-            <div class="audience-deck-chip">
-              Night Deck: Cloud Architecture &amp; Executive Briefings
-            </div>
-          </article>
-
-          <article class="audience-card">
-            <div class="audience-media">
-              <img src="./assets/audience-language.jpg" alt="Language learner holding open book with audio gear" />
-              <div class="audience-pill-bar">
-                <span>LANGUAGE LEARNERS</span>
-                <span>+</span>
-              </div>
-            </div>
-            <h3>Vocabulary &amp; Cadence</h3>
-            <p>Build listening confidence and natural phrasing inside REM consolidation.</p>
-            <div class="audience-deck-chip">
-              Night Deck: Spanish C1 Subjunctive &amp; Native Phonetics
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10. Why Somnify? (4-Quadrant Storefront Summary) -->
-    <section class="section section--stone">
-      <div class="container why-layout">
+    <!-- 5. Product & Pre-Order Configurator -->
+    <section class="section section--dark" id="product">
+      <div class="container product-grid">
         <div>
-          <span class="eyebrow">Core Promise</span>
-          <h2 class="display-lg" style="margin-top:0.65rem;">
-            WHY SOMNIFY?
-          </h2>
-          <p class="lead" style="margin-top:1rem;">
-            Four non-negotiable pillars engineered into every millimeter of hardware and firmware.
+          <h2 class="display-lg">Somnify Gen 1</h2>
+          <p style="color:var(--ink-on-dark-muted);margin:0.75rem 0 1.5rem;max-width:44ch;">
+            Batch 01 pre-order includes a 60-night sleep trial, free express shipping, and full
+            Dream-Dashboard access.
           </p>
-        </div>
-
-        <div class="why-grid">
-          <div class="why-card">
-            <span>01</span>
-            <h3>LEARN WHILE RESTING</h3>
-            <p>Passive reinforcement timed strictly to receptive Delta &amp; Theta sleep windows.</p>
-          </div>
-          <div class="why-card">
-            <span>02</span>
-            <h3>WAKE UP REFRESHED</h3>
-            <p>Cycle-boundary smart alarm protects all 8 hours and prevents sleep inertia.</p>
-          </div>
-          <div class="why-card">
-            <span>03</span>
-            <h3>PERSONALIZED INSIGHTS</h3>
-            <p>Dream-Dashboard maps nightly sleep depth against topic absorption scores.</p>
-          </div>
-          <div class="why-card why-card--dark">
-            <span>04</span>
-            <h3>DISCREET ALL-NIGHT COMFORT</h3>
-            <p>Body-temperature silicone sits completely flush for side sleepers.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 11. Pre-Order Configurator Section (High-Contrast Obsidian Storefront) -->
-    <section class="section section--dark" id="preorder">
-      <div class="container preorder-grid">
-        <div>
-          <span class="eyebrow eyebrow--light">Batch 01 Early Bird Open</span>
-          <h2 class="display-lg" style="margin-top:0.65rem;">
-            RESERVE YOUR <span class="text-accent-bright">SOMNIFY GEN 1.</span>
-          </h2>
-          <p class="lead" style="margin-top:0.9rem;margin-bottom:1.75rem;">
-            Limited first production run with early-bird pricing, lifetime firmware updates, and a
-            risk-free 60-night sleep trial.
-          </p>
-
-          <div class="preorder-visual">
+          <div class="product-frame">
             <img
-              src="./assets/case-dark-glow.jpg"
-              alt="Open matte-black Somnify pebble charging case illuminating earbuds in warm rim light and cobalt LED"
+              src="./assets/zero-gravity-silicone.jpg"
+              alt="Somnify flush sleep earbud resting in ultra-soft translucent silicone cushion"
             />
-            <div class="preorder-caption">
-              <span>SOMNIFY CORE GEN 1</span>
-              <span>DISPATCH: BATCH 01 • Q1</span>
-            </div>
           </div>
         </div>
 
         <div class="configurator-card">
           <div class="config-group">
-            <span class="config-label">01 / Select Edition</span>
+            <span class="config-label">Edition</span>
             <div class="bundle-options" id="bundle-options"></div>
           </div>
 
           <div class="config-group">
-            <span class="config-label">02 / Hardware Finish</span>
+            <span class="config-label">Finish</span>
             <div class="chip-row" id="finish-options"></div>
           </div>
 
           <div class="config-group">
-            <span class="config-label">03 / Side-Sleeper Ear-Tip Kit</span>
+            <span class="config-label">Ear-Tip Fit</span>
             <div class="chip-row" id="tip-options"></div>
           </div>
 
           <div class="config-footer">
             <div>
-              <div class="mono-num" style="font-size:1.65rem;font-weight:700;" id="config-total">$249</div>
-              <div class="mono-num" style="font-size:0.74rem;color:var(--accent-glow);" id="config-savings">
+              <div class="mono-num" style="font-size:1.55rem;font-weight:700;" id="config-total">$249</div>
+              <div class="mono-num" style="font-size:0.72rem;color:var(--yellow-pill);" id="config-savings">
                 Batch 01 Early Bird — Save $50
               </div>
             </div>
 
-            <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem;">
               <div class="qty-control" aria-label="Quantity">
                 <button type="button" id="qty-dec" aria-label="Decrease quantity">−</button>
                 <span id="config-qty">1</span>
                 <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
               </div>
-              <button type="button" class="btn btn--light" id="add-configured-btn">
-                Add to Pre-Order Bag
+              <button type="button" class="btn btn--yellow btn--sm" id="add-configured-btn">
+                Add to Bag
+              </button>
+              <button type="button" class="btn btn--light btn--sm" id="cart-trigger">
+                Bag (<span id="cart-badge">0</span>)
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <ul class="perks-list">
-            <li>✓ 60-Night Sleep Trial</li>
-            <li>✓ Free Express Shipping</li>
-            <li>✓ 2-Year Hardware Warranty</li>
-          </ul>
+    <!-- 6. FAQs -->
+    <section class="section" id="faqs">
+      <div class="container">
+        <h2 class="display-lg">Frequently asked questions.</h2>
+        <div class="faq-list" id="faq-list">
+          <div class="faq-item is-open">
+            <button type="button" class="faq-q">
+              <span>Will overnight playback wake me up or ruin sleep quality?</span>
+              <span>+</span>
+            </button>
+            <p class="faq-a">
+              No. Built-in ear-canal EEG confirms Deep or REM stability before whispering audio at
+              22–24 dB, and ramps down immediately if you stir or shift into lighter sleep.
+            </p>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Are they comfortable if I sleep on my side?</span>
+              <span>+</span>
+            </button>
+            <p class="faq-a">
+              Yes. Somnify uses a flush 4.2 mm shell wrapped in body-temperature-matching liquid
+              silicone so it sits flat against your pillow without ear pressure.
+            </p>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>What can I study with Somnify?</span>
+              <span>+</span>
+            </button>
+            <p class="faq-a">
+              Lecture summaries, flashcard audio decks, certification notes, and language cadence
+              tracks uploaded directly in the Dream-Dashboard app.
+            </p>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>How does the Smart Alarm and 5-minute recap work?</span>
+              <span>+</span>
+            </button>
+            <p class="faq-a">
+              Somnify detects the light edge of your final sleep cycle to wake you gently, then
+              plays a concise five-minute morning audio recap to anchor what landed overnight.
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- 12. Footer + Dark Closing Callout Banner -->
+  <!-- 7. Minimal Footer -->
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-dark-banner">
-        <div>
-          <span class="eyebrow eyebrow--light">SOMNIFY.COM</span>
-          <h2 class="display-lg" style="margin-top:0.55rem;">
-            WAKE UP <span class="text-accent-bright">SMARTER.</span>
-          </h2>
-          <p class="lead" style="margin:0.65rem 0 0;">Sharper, and fully rested.</p>
-        </div>
-
-        <div>
-          <strong style="font-family:var(--font-display);font-size:1.05rem;">
-            Get early-bird dispatch alerts &amp; sleep-science notes.
-          </strong>
-          <form class="waitlist-form" id="waitlist-form">
-            <label for="waitlist-email" class="sr-only">Email address</label>
-            <input id="waitlist-email" type="email" placeholder="you@university.edu" required />
-            <button type="submit" class="btn btn--accent">Join Waitlist</button>
-          </form>
-        </div>
+      <div class="footer-row">
+        <strong class="mono-num" style="color:var(--ink);">SOMNIFY — LEARN QUIETLY. WAKE READY.</strong>
+        <span>© 2026 Somnify Labs</span>
       </div>
-
-      <div class="footer-bottom">
-        <div class="mono-num" style="font-weight:600;color:var(--ink);">
-          SOMNIFY / LEARN QUIETLY. WAKE READY.
-        </div>
-        <div class="footer-links">
-          <a href="#how-it-works">How It Works</a>
-          <a href="#science">Science</a>
-          <a href="#dashboard">Dream-Dashboard</a>
-          <a href="#learners">For Learners</a>
-          <a href="#preorder">Pre-Order</a>
-        </div>
-        <div>© 2026 Somnify Labs</div>
-      </div>
-
       <p class="footer-disclaimer">
-        Disclaimer: Somnify is a consumer study-consolidation and acoustic sleep-companion product
-        designed to support memory review and gentle cycle-aligned waking. Somnify is not a medical
-        device and is not intended to diagnose, treat, cure, or prevent any sleep disorder or
-        medical condition.
+        Disclaimer: Somnify supports nocturnal study review and gentle cycle-aligned waking. It is
+        not a medical device and is not intended to diagnose, treat, cure, or prevent any medical
+        condition.
       </p>
     </div>
   </footer>
 
-  <!-- Slide-Over Pre-Order Cart Drawer -->
+  <!-- Hidden-by-Default Modal: Dream-Dashboard + For Learners -->
+  <div class="insights-modal" id="insights-modal" role="dialog" aria-modal="true" aria-labelledby="insights-modal-title" aria-hidden="true">
+    <div class="insights-dialog">
+      <div class="insights-head">
+        <div>
+          <div class="insights-section-label">SOMNIFY INSIGHTS</div>
+          <h2 class="display-md" id="insights-modal-title">Dream-Dashboard &amp; For Learners</h2>
+        </div>
+        <button type="button" class="btn btn--outline btn--sm" id="close-insights-btn">
+          Close ✕
+        </button>
+      </div>
+
+      <!-- Dream-Dashboard View -->
+      <div class="dashboard-split">
+        <div class="tablet-frame">
+          <div class="tablet-screen">
+            <div class="tablet-topbar">
+              <span class="night-clock" id="dashboard-clock">NIGHT / 07:42</span>
+              <div class="deck-switcher" id="deck-switcher" role="group" aria-label="Switch night study deck"></div>
+            </div>
+
+            <div class="chart-legend">
+              <span class="legend-item">
+                <span class="legend-dot" style="background:#1D4ED8;"></span>
+                Sleep depth
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot" style="background:#0E0E10;"></span>
+                Absorption
+              </span>
+            </div>
+
+            <svg
+              id="dashboard-chart-svg"
+              class="dashboard-svg"
+              viewBox="0 0 500 220"
+              role="img"
+              aria-label="Interactive chart of Sleep depth versus Absorption from 23:00 to 07:00"
+            ></svg>
+
+            <div class="hour-inspector">
+              <div id="hour-inspector-text"></div>
+              <button type="button" class="sync-orb" id="sync-orb-btn" title="Cycle overnight deck">
+                <span>APP ↔ EARBUDS</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="insights-section-label">THE DREAM-DASHBOARD APP</div>
+          <h3 class="display-md" style="margin-bottom:0.65rem;">Real-time sleep meets knowledge tracking.</h3>
+          <p style="margin:0;color:var(--ink-secondary);font-size:0.94rem;">
+            See receptive Deep and REM windows, playback history, and topic absorption across every
+            hour (`23`–`07`). Tap any hour pin or switch study decks inside the preview.
+          </p>
+        </div>
+      </div>
+
+      <!-- For Learners View -->
+      <div>
+        <div class="insights-section-label">FOR LEARNERS</div>
+        <h3 class="display-md" style="margin-bottom:1.1rem;">Built for focused learners.</h3>
+        <div class="learners-grid">
+          <article class="learner-card">
+            <div class="learner-photo">
+              <img src="./assets/audience-student.jpg" alt="University student studying with textbooks" />
+            </div>
+            <h4>High-Stakes Students</h4>
+            <p>Exams, dense syllabi, and confident recall under pressure without all-nighters.</p>
+          </article>
+
+          <article class="learner-card">
+            <div class="learner-photo">
+              <img src="./assets/audience-professional.jpg" alt="Professional writing notes on clipboard" />
+            </div>
+            <h4>Upskilling Professionals</h4>
+            <p>Certifications, new roles, and steady learning after work hours.</p>
+          </article>
+
+          <article class="learner-card">
+            <div class="learner-photo">
+              <img src="./assets/audience-language.jpg" alt="Language learner holding open book" />
+            </div>
+            <h4>Language Learners</h4>
+            <p>Vocabulary retention, native cadence, and stronger listening confidence.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Pre-Order Bag Drawer -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
   <aside class="cart-drawer" id="cart-drawer" aria-label="Pre-Order Bag" aria-hidden="true">
     <div class="drawer-head">
-      <div style="display:flex;align-items:center;gap:0.6rem;">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <strong style="font-family:var(--font-display);font-size:1.1rem;">Pre-Order Bag</strong>
-      </div>
-      <button type="button" class="btn btn--ghost btn--sm" id="drawer-close" aria-label="Close bag">
+      <strong style="font-family:var(--font-display);font-size:1.05rem;">Pre-Order Bag</strong>
+      <button type="button" class="btn btn--outline btn--sm" id="drawer-close" aria-label="Close bag">
         Close ✕
       </button>
     </div>

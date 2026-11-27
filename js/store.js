@@ -147,7 +147,7 @@ export function initStore(showToast) {
         </div>
       `;
       drawerFoot.innerHTML = `
-        <button type="button" class="btn btn--primary" style="width:100%;" id="receipt-done-btn">
+        <button type="button" class="btn btn--dark" style="width:100%;" id="receipt-done-btn">
           Continue Exploring
         </button>
       `;
@@ -158,7 +158,7 @@ export function initStore(showToast) {
       drawerBody.innerHTML = `
         <div style="text-align:center;padding:3rem 1rem;">
           <p class="mono-num" style="color:var(--ink-muted);margin-bottom:1.25rem;">YOUR PRE-ORDER BAG IS EMPTY</p>
-          <a href="#preorder" class="btn btn--primary btn--sm" id="empty-shop-link">Configure Somnify Gen 1</a>
+          <a href="#product" class="btn btn--dark btn--sm" id="empty-shop-link">Configure Somnify Gen 1</a>
         </div>
       `;
       drawerFoot.innerHTML = `
@@ -185,9 +185,9 @@ export function initStore(showToast) {
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;padding-top:0.35rem;">
             <div style="display:inline-flex;align-items:center;gap:0.5rem;">
-              <button type="button" class="btn btn--ghost btn--sm" data-cart-dec="${idx}" style="padding:0.2rem 0.6rem;">−</button>
+              <button type="button" class="btn btn--outline btn--sm" data-cart-dec="${idx}" style="padding:0.2rem 0.6rem;">−</button>
               <span class="mono-num" style="font-size:0.85rem;">${item.qty}</span>
-              <button type="button" class="btn btn--ghost btn--sm" data-cart-inc="${idx}" style="padding:0.2rem 0.6rem;">+</button>
+              <button type="button" class="btn btn--outline btn--sm" data-cart-inc="${idx}" style="padding:0.2rem 0.6rem;">+</button>
             </div>
             <button type="button" data-cart-del="${idx}" style="background:none;border:0;color:var(--danger);font-family:var(--font-mono);font-size:0.74rem;cursor:pointer;">
               Remove
@@ -202,11 +202,11 @@ export function initStore(showToast) {
         state.checkoutOpen
           ? `
         <form class="checkout-form" id="preorder-checkout-form">
-          <div class="eyebrow" style="margin-top:0.75rem;">Pre-Order Reservation</div>
+          <div class="insights-section-label" style="margin-top:0.75rem;">Pre-Order Reservation</div>
           <input type="text" name="fullName" placeholder="Full name" required />
           <input type="email" name="email" placeholder="Email for dispatch updates" required />
           <input type="text" name="city" placeholder="City & Postal Code" required />
-          <button type="submit" class="btn btn--accent" style="width:100%;">
+          <button type="submit" class="btn btn--yellow" style="width:100%;">
             Complete Batch 01 Reservation — $${subtotal}
           </button>
         </form>
@@ -222,8 +222,8 @@ export function initStore(showToast) {
       </div>
       ${
         state.checkoutOpen
-          ? `<button type="button" class="btn btn--ghost" style="width:100%;" id="back-to-bag-btn">Back to Bag</button>`
-          : `<button type="button" class="btn btn--primary" style="width:100%;" id="proceed-checkout-btn">Proceed to Pre-Order Checkout</button>`
+          ? `<button type="button" class="btn btn--outline" style="width:100%;" id="back-to-bag-btn">Back to Bag</button>`
+          : `<button type="button" class="btn btn--dark" style="width:100%;" id="proceed-checkout-btn">Proceed to Pre-Order Checkout</button>`
       }
     `;
   }
