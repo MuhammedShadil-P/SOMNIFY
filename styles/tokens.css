@@ -1,56 +1,62 @@
 /* ==========================================================================
-   SOMNIFY Design Tokens — Editorial Cream, Obsidian Ink & Cobalt Telemetry
+   SOMNIFY Design Tokens — Clean Architectural Gallery & Obsidian Storefront
+   Inspired by modern flagship hardware & editorial studio layouts
    ========================================================================== */
 
 :root {
-  /* Core Surfaces */
-  --bg-cream: #F4EFE2;
-  --bg-paper: #F7F5F0;
-  --bg-card: #FAF8F3;
-  --bg-ink: #141414;
-  --bg-ink-soft: #1E1E1D;
+  /* Core Surfaces (Crisp Studio White, Cool Alabaster & Obsidian) */
+  --bg-page: #F5F5F7;
+  --bg-white: #FFFFFF;
+  --bg-card: #F8F8FA;
+  --bg-elevated: #FFFFFF;
+  --bg-muted: #EEEEF1;
+  --bg-ink: #0E0E10;
+  --bg-ink-soft: #17171A;
 
   /* Ink & Borders */
-  --ink: #141414;
-  --ink-secondary: #3A3833;
-  --ink-muted: #66635B;
-  --ink-on-dark: #F4EFE2;
-  --ink-on-dark-muted: rgba(244, 239, 226, 0.72);
-  --border-hairline: rgba(20, 20, 20, 0.12);
-  --border-strong: rgba(20, 20, 20, 0.24);
-  --border-dark: rgba(244, 239, 226, 0.16);
+  --ink: #0E0E10;
+  --ink-secondary: #3F3F46;
+  --ink-muted: #71717A;
+  --ink-on-dark: #F9FAFB;
+  --ink-on-dark-muted: rgba(249, 250, 251, 0.68);
+  --border-hairline: rgba(14, 14, 16, 0.08);
+  --border-strong: rgba(14, 14, 16, 0.18);
+  --border-dark: rgba(255, 255, 255, 0.14);
 
-  /* Brand & Collage Accents */
-  --cobalt: #1948B8;
-  --cobalt-bright: #2B65F7;
-  --cobalt-soft: rgba(25, 72, 184, 0.12);
-  --ochre: #E2A42B;
-  --ochre-soft: rgba(226, 164, 43, 0.16);
-  --terracotta: #DC533B;
-  --terracotta-soft: rgba(220, 83, 59, 0.14);
-  --teal: #50827D;
-  --teal-soft: rgba(80, 130, 125, 0.16);
+  /* Signature Focal Accent — Electric Cobalt (Matching Earbud LED) */
+  --accent: #1D4ED8;
+  --accent-bright: #2563EB;
+  --accent-glow: #3B82F6;
+  --accent-soft: rgba(29, 78, 216, 0.08);
+  --accent-border: rgba(29, 78, 216, 0.25);
+
+  /* Supporting Neutral Telemetry Tones */
+  --slate: #475569;
+  --slate-soft: rgba(71, 85, 105, 0.12);
+  --success: #0F766E;
+  --danger: #DC2626;
 
   /* Typography */
-  --font-display: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Radii & Shadows */
-  --radius-xs: 6px;
-  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --radius-sm: 14px;
   --radius-md: 20px;
-  --radius-lg: 28px;
+  --radius-lg: 26px;
   --radius-pill: 999px;
 
-  --shadow-editorial: 0 20px 50px -18px rgba(20, 20, 20, 0.14);
-  --shadow-glass: 0 18px 44px -12px rgba(20, 20, 20, 0.18);
-  --shadow-dark: 0 24px 60px -15px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 10px 30px -12px rgba(14, 14, 16, 0.07);
+  --shadow-editorial: 0 24px 60px -22px rgba(14, 14, 16, 0.12);
+  --shadow-glass: 0 18px 45px -14px rgba(14, 14, 16, 0.16);
+  --shadow-dark: 0 28px 65px -18px rgba(0, 0, 0, 0.52);
 
   /* Layout */
   --container-max: 1240px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
-  --section-py: clamp(4.25rem, 7vw, 6.75rem);
+  --section-py: clamp(4.5rem, 7vw, 6.75rem);
 
   /* Motion */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);

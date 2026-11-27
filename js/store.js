@@ -133,7 +133,7 @@ export function initStore(showToast) {
     if (state.receipt) {
       drawerBody.innerHTML = `
         <div class="order-receipt">
-          <div class="eyebrow eyebrow--teal" style="margin-bottom:0.75rem;">Reservation Confirmed</div>
+          <div class="eyebrow eyebrow--accent" style="margin-bottom:0.75rem;">Reservation Confirmed</div>
           <h3 class="display-md" style="margin-bottom:0.5rem;">Batch 01 Reserved</h3>
           <p style="font-size:0.9rem;color:var(--ink-secondary);margin:0 0 1rem;">
             Confirmation <strong>#${state.receipt.orderId}</strong> sent to <strong>${state.receipt.email}</strong>.
@@ -189,7 +189,7 @@ export function initStore(showToast) {
               <span class="mono-num" style="font-size:0.85rem;">${item.qty}</span>
               <button type="button" class="btn btn--ghost btn--sm" data-cart-inc="${idx}" style="padding:0.2rem 0.6rem;">+</button>
             </div>
-            <button type="button" data-cart-del="${idx}" style="background:none;border:0;color:var(--terracotta);font-family:var(--font-mono);font-size:0.74rem;cursor:pointer;">
+            <button type="button" data-cart-del="${idx}" style="background:none;border:0;color:var(--danger);font-family:var(--font-mono);font-size:0.74rem;cursor:pointer;">
               Remove
             </button>
           </div>
@@ -206,7 +206,7 @@ export function initStore(showToast) {
           <input type="text" name="fullName" placeholder="Full name" required />
           <input type="email" name="email" placeholder="Email for dispatch updates" required />
           <input type="text" name="city" placeholder="City & Postal Code" required />
-          <button type="submit" class="btn btn--cobalt" style="width:100%;">
+          <button type="submit" class="btn btn--accent" style="width:100%;">
             Complete Batch 01 Reservation — $${subtotal}
           </button>
         </form>

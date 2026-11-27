@@ -44,7 +44,7 @@ export const EEG_STAGES = [
   {
     id: 'awake',
     label: 'AWAKE',
-    color: '#DC533B',
+    color: '#71717A',
     receptive: false,
     badge: 'AUDIO MUTED',
     freq: '14–30 Hz Beta',
@@ -57,7 +57,7 @@ export const EEG_STAGES = [
   {
     id: 'light',
     label: 'LIGHT',
-    color: '#E2A42B',
+    color: '#3F3F46',
     receptive: false,
     badge: 'MONITORING',
     freq: '8–12 Hz Alpha / Theta',
@@ -70,7 +70,7 @@ export const EEG_STAGES = [
   {
     id: 'deep',
     label: 'DEEP',
-    color: '#50827D',
+    color: '#1D4ED8',
     receptive: true,
     badge: 'RECEPTIVE WINDOW I',
     freq: '0.5–4 Hz Delta',
@@ -83,7 +83,7 @@ export const EEG_STAGES = [
   {
     id: 'rem',
     label: 'REM',
-    color: '#1948B8',
+    color: '#2563EB',
     receptive: true,
     badge: 'RECEPTIVE WINDOW II',
     freq: '4–8 Hz Theta',

@@ -16,10 +16,10 @@ export function initEegLab() {
   let simTimer = null;
 
   function makeSlashSegments(stage) {
-    const count = 10;
+    const count = 12;
     const width = 560;
     const step = width / count;
-    const amp = stage.pattern === 'shallow' ? 7 : stage.pattern === 'medium' ? 11 : 15;
+    const amp = stage.pattern === 'shallow' ? 6 : stage.pattern === 'medium' ? 10 : 14;
     let paths = '';
 
     for (let i = 0; i < count; i++) {
@@ -27,16 +27,16 @@ export function initEegLab() {
       const x2 = x1 + step * 0.62;
       const y1 = i % 2 === 0 ? 18 - amp : 18 + amp;
       const y2 = i % 2 === 0 ? 18 + amp : 18 - amp;
-      paths += `<line x1="${x1.toFixed(1)}" y1="${y1}" x2="${x2.toFixed(1)}" y2="${y2}" stroke="${stage.color}" stroke-width="2.6" stroke-linecap="round" />`;
+      paths += `<line x1="${x1.toFixed(1)}" y1="${y1}" x2="${x2.toFixed(1)}" y2="${y2}" stroke="${stage.color}" stroke-width="2.4" stroke-linecap="round" />`;
     }
 
     const windowBlock = stage.receptive
-      ? `<rect x="${stage.id === 'deep' ? 140 : 350}" y="4" width="165" height="28" rx="4" fill="${stage.color}" fill-opacity="0.16" />`
+      ? `<rect x="${stage.id === 'deep' ? 132 : 342}" y="4" width="170" height="28" rx="6" fill="#1D4ED8" fill-opacity="0.14" stroke="#1D4ED8" stroke-opacity="0.28" stroke-width="1" />`
       : '';
 
     return `
       <svg class="eeg-lane-svg" viewBox="0 0 580 36" preserveAspectRatio="none" aria-hidden="true">
-        <line x1="0" y1="18" x2="580" y2="18" stroke="rgba(20,20,20,0.22)" stroke-width="1" />
+        <line x1="0" y1="18" x2="580" y2="18" stroke="rgba(14,14,16,0.14)" stroke-width="1" />
         ${windowBlock}
         ${paths}
       </svg>
@@ -141,7 +141,7 @@ export function initDreamDashboard() {
   if (!switcher || !svgEl || !inspectorEl) return;
 
   let currentNightKey = 'chem';
-  let activeHourIndex = 2; // Default peak 03:00
+  let activeHourIndex = 2;
 
   function renderChart() {
     const night = DASHBOARD_NIGHTS[currentNightKey];
@@ -181,8 +181,8 @@ export function initDreamDashboard() {
       .map((val) => {
         const y = yAt(val);
         return `
-          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(20,20,20,0.12)" stroke-width="1" />
-          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#66635B">${val}%</text>
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(14,14,16,0.09)" stroke-width="1" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#71717A">${val}%</text>
         `;
       })
       .join('');
@@ -193,11 +193,11 @@ export function initDreamDashboard() {
         const isSel = i === activeHourIndex;
         return `
           <g class="chart-hour-node" data-hour-idx="${i}" style="cursor:pointer;">
-            <line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="${isSel ? '#1948B8' : 'transparent'}" stroke-width="1.5" stroke-dasharray="3 3" />
-            <circle cx="${x}" cy="${yAt(p.depth)}" r="${isSel ? 6 : 4}" fill="#1948B8" stroke="#F4EFE2" stroke-width="2" />
-            <circle cx="${x}" cy="${yAt(p.absorption)}" r="${isSel ? 6 : 4}" fill="#50827D" stroke="#F4EFE2" stroke-width="2" />
+            <line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="${isSel ? '#1D4ED8' : 'transparent'}" stroke-width="1.5" stroke-dasharray="3 3" />
+            <circle cx="${x}" cy="${yAt(p.depth)}" r="${isSel ? 6 : 4}" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="${x}" cy="${yAt(p.absorption)}" r="${isSel ? 6 : 4}" fill="#0E0E10" stroke="#FFFFFF" stroke-width="2" />
             <rect x="${x - 24}" y="${padT}" width="48" height="${plotH + 28}" fill="transparent" />
-            <text x="${x}" y="${H - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="${isSel ? '700' : '500'}" fill="${isSel ? '#1948B8' : '#141414'}">${p.hour}</text>
+            <text x="${x}" y="${H - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="${isSel ? '700' : '500'}" fill="${isSel ? '#1D4ED8' : '#0E0E10'}">${p.hour}</text>
           </g>
         `;
       })
@@ -205,22 +205,22 @@ export function initDreamDashboard() {
 
     svgEl.innerHTML = `
       ${gridLines}
-      <path d="${depthArea}" fill="#1948B8" fill-opacity="0.28" />
-      <path d="${absArea}" fill="#50827D" fill-opacity="0.34" />
-      <path d="${depthLine}" fill="none" stroke="#1948B8" stroke-width="2.5" stroke-linejoin="round" />
-      <path d="${absLine}" fill="none" stroke="#50827D" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="${depthArea}" fill="#1D4ED8" fill-opacity="0.18" />
+      <path d="${absArea}" fill="#0E0E10" fill-opacity="0.12" />
+      <path d="${depthLine}" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="${absLine}" fill="none" stroke="#0E0E10" stroke-width="2.2" stroke-linejoin="round" />
       ${hourNodes}
     `;
 
     const p = pts[activeHourIndex];
     inspectorEl.innerHTML = `
-      <div class="mono-num" style="font-size:0.74rem;color:var(--cobalt);font-weight:600;">
+      <div class="mono-num" style="font-size:0.72rem;color:var(--accent);font-weight:600;">
         ${p.hour}:00 • ${p.stage.toUpperCase()} • DEPTH ${p.depth}% / ABSORPTION ${p.absorption}%
       </div>
-      <strong style="display:block;font-family:var(--font-display);font-size:1rem;margin-top:0.18rem;">
+      <strong style="display:block;font-family:var(--font-display);font-size:0.98rem;margin-top:0.18rem;">
         ${p.topic}
       </strong>
-      <p style="margin:0.2rem 0 0;font-size:0.83rem;color:var(--ink-secondary);">${p.note}</p>
+      <p style="margin:0.2rem 0 0;font-size:0.82rem;color:var(--ink-secondary);">${p.note}</p>
     `;
   }
 

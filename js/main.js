@@ -52,7 +52,7 @@ function initSmartAlarmTimeline() {
 
     detail.innerHTML = `
       <div style="flex:1 1 320px;">
-        <div class="mono-num" style="font-size:0.74rem;color:var(--cobalt);font-weight:600;">
+        <div class="mono-num" style="font-size:0.74rem;color:var(--accent);font-weight:600;">
           ${phase.time} • ${phase.label}
         </div>
         <strong style="display:block;font-family:var(--font-display);font-size:1.05rem;margin-top:0.2rem;">
