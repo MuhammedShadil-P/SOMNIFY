@@ -317,9 +317,7 @@ body.is-home .mobile-menu-btn {
     linear-gradient(
       180deg,
       rgba(10, 10, 12, 0.55) 0%,
-      rgba(10, 10, 12, 0) 26%,
-      rgba(10, 10, 12, 0) 70%,
-      rgba(10, 10, 12, 0.72) 100%
+      rgba(10, 10, 12, 0) 28%
     ),
     url('../assets/case-dark-glow.jpg');
   background-size: cover;
@@ -333,8 +331,8 @@ body.is-home .mobile-menu-btn {
   min-height: calc(100dvh - 68px - clamp(2.5rem, 6vh, 4.5rem));
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  align-items: stretch;
+  justify-content: flex-start;
+  align-items: flex-start;
 }
 
 .home-top-corner {
@@ -353,20 +351,6 @@ body.is-home .mobile-menu-btn {
   font-size: 0.92rem;
   font-weight: 500;
   color: rgba(250, 247, 242, 0.85);
-}
-
-.home-bottom-corner {
-  align-self: flex-end;
-  width: 100%;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.home-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.65rem;
 }
 
 /* ==========================================================================
@@ -1232,14 +1216,6 @@ body.is-home .mobile-menu-btn {
 
   .home-view.is-active {
     background-position: center 46%;
-  }
-
-  .home-bottom-corner {
-    justify-content: center;
-  }
-
-  .home-actions {
-    justify-content: center;
   }
 
   .eeg-lane {
