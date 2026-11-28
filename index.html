@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,17 +14,20 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/tokens.css?v=4" />
-  <link rel="stylesheet" href="./styles/main.css?v=4" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=5" />
+  <link rel="stylesheet" href="./styles/main.css?v=5" />
 </head>
-<body>
+<body class="is-home">
 
-  <!-- Top Navigation Bar -->
+  <!-- Persistent Hanging Pull-Rope Theme Switcher -->
+  <div class="pull-rope-host" id="pull-rope-host"></div>
+
+  <!-- Sub-Page Navigation Bar (Hidden on Home) -->
   <header class="site-header">
     <div class="container header-inner">
       <button type="button" class="brand-mark" data-nav="home" aria-label="Somnify Home">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke="#141414" stroke-width="2" />
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
           <circle cx="12" cy="12" r="3.5" fill="#1D4ED8" />
         </svg>
         <span>SOMNIFY</span>
@@ -47,27 +50,19 @@
 
   <main>
 
-    <!-- VIEW 1: Scroll-Driven Hero Sequence (238 Frames from zipextarct/) -->
+    <!-- VIEW 1: Clean Single-Screen Home Page (Background + Title + Pull-Rope + Responsive Vertical Buttons) -->
     <section class="app-view home-view is-active" data-view="home" aria-label="Home">
-      <div class="hero-scroll-runway" id="hero-scroll-runway">
-        <div class="hero-sticky-stage">
-          <canvas id="hero-canvas" class="hero-canvas" aria-label="Somnify earbuds scroll animation"></canvas>
-
-          <div class="hero-overlay-grid">
-            <div class="hero-top-split">
-              <div class="hero-copy-card hero-copy-card--left" id="hero-left-copy" aria-live="polite"></div>
-              <div class="hero-copy-card hero-copy-card--right" id="hero-right-copy" aria-live="polite"></div>
-            </div>
-
-            <div class="hero-bottom-split">
-              <div class="hero-nav-stack" aria-label="Explore pages">
-                <button type="button" class="btn btn--yellow btn--sm" data-nav="shop">Shop Now</button>
-                <button type="button" class="btn btn--outline btn--sm" data-nav="reviews">Reviews</button>
-                <button type="button" class="btn btn--outline btn--sm" data-nav="how-it-works">How It Works</button>
-              </div>
-            </div>
-          </div>
+      <div class="container home-shell">
+        <div class="home-brand-header">
+          <p class="home-eyebrow">Learn quietly while you sleep</p>
+          <h1 class="display-hero">SOMNIFY</h1>
         </div>
+
+        <nav class="home-actions-col" aria-label="Home navigation">
+          <button type="button" class="btn btn--yellow btn--hero" data-nav="shop">Shop Now</button>
+          <button type="button" class="btn btn--hero-glass" data-nav="reviews">Reviews</button>
+          <button type="button" class="btn btn--hero-glass" data-nav="how-it-works">How It Works</button>
+        </nav>
       </div>
     </section>
 
@@ -79,11 +74,10 @@
             <div class="section-kicker">SCIENCE &amp; SLEEP ARCHITECTURE</div>
             <h2 class="display-lg">How Somnify Works</h2>
           </div>
-          <button type="button" class="btn btn--outline btn--sm" data-nav="home">← Home</button>
+          <button type="button" class="btn btn--outline btn--sm" data-nav="home">← Back to Home</button>
         </div>
 
         <div class="science-stack">
-          <!-- Interactive EEG Lab -->
           <div class="panel-card">
             <div class="section-kicker">REAL-TIME EEG SENSING</div>
             <h3 class="display-md" style="margin-bottom:0.5rem;">Deep &amp; REM Receptive Windows</h3>
@@ -103,7 +97,6 @@
             <div class="eeg-readout" id="eeg-readout"></div>
           </div>
 
-          <!-- Hardware & Zero-Gravity Comfort -->
           <div class="panel-card split-2">
             <div class="photo-frame">
               <img
@@ -127,7 +120,6 @@
             </div>
           </div>
 
-          <!-- Smart Alarm + 5-Min Recap -->
           <div class="panel-card">
             <div class="split-2">
               <div>
@@ -150,7 +142,6 @@
             <div class="alarm-detail-bar" id="alarm-detail-bar"></div>
           </div>
 
-          <!-- Five Quiet Moments Stepper -->
           <div class="panel-card">
             <div class="section-kicker">NOCTURNAL FLOW</div>
             <h3 class="display-md">One Night. Five Quiet Moments.</h3>
@@ -205,7 +196,7 @@
             <button type="button" class="btn btn--dark btn--sm" id="cart-trigger">
               Bag (<span id="cart-badge">0</span>)
             </button>
-            <button type="button" class="btn btn--outline btn--sm" data-nav="home">← Home</button>
+            <button type="button" class="btn btn--outline btn--sm" data-nav="home">← Back to Home</button>
           </div>
         </div>
 
@@ -268,98 +259,6 @@
       </div>
     </section>
 
-    <!-- VIEW 5: Dashboard & Learners Page -->
-    <section class="app-view page-shell" data-view="dashboard-learners" aria-label="Dashboard and Learners" aria-hidden="true">
-      <div class="container">
-        <div class="page-topbar">
-          <div>
-            <div class="section-kicker">DREAM-DASHBOARD &amp; FOR LEARNERS</div>
-            <h2 class="display-lg">Dashboard &amp; Learners</h2>
-          </div>
-          <button type="button" class="btn btn--outline btn--sm" data-nav="home">← Home</button>
-        </div>
-
-        <div class="panel-card" style="margin-bottom:2rem;">
-          <div class="dashboard-split" style="margin-bottom:0;">
-            <div class="tablet-frame">
-              <div class="tablet-screen">
-                <div class="tablet-topbar">
-                  <span class="night-clock" id="dashboard-clock">NIGHT / 07:42</span>
-                  <div class="deck-switcher" id="deck-switcher" role="group" aria-label="Switch night study deck"></div>
-                </div>
-
-                <div class="chart-legend">
-                  <span class="legend-item">
-                    <span class="legend-dot" style="background:#1D4ED8;"></span>
-                    Sleep depth
-                  </span>
-                  <span class="legend-item">
-                    <span class="legend-dot" style="background:#141414;"></span>
-                    Absorption
-                  </span>
-                </div>
-
-                <svg
-                  id="dashboard-chart-svg"
-                  class="dashboard-svg"
-                  viewBox="0 0 500 220"
-                  role="img"
-                  aria-label="Interactive chart of Sleep depth versus Absorption from 23:00 to 07:00"
-                ></svg>
-
-                <div class="hour-inspector">
-                  <div id="hour-inspector-text"></div>
-                  <button type="button" class="sync-orb" id="sync-orb-btn" title="Cycle overnight deck">
-                    <span>APP ↔ EARBUDS</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div class="section-kicker">THE DREAM-DASHBOARD APP</div>
-              <h3 class="display-md" style="margin-bottom:0.65rem;">Real-time sleep meets knowledge tracking.</h3>
-              <p style="margin:0;color:var(--ink-secondary);">
-                Inspect receptive Deep and REM windows, playback history, and topic absorption
-                across every hour (23–07). Click any hour pin or switch decks inside the tablet
-                preview.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-kicker">FOR LEARNERS</div>
-          <h3 class="display-md" style="margin-bottom:1.15rem;">Built for focused minds.</h3>
-          <div class="learners-grid">
-            <article class="learner-card">
-              <div class="learner-photo">
-                <img src="./assets/audience-student.jpg" alt="University student studying with textbooks" />
-              </div>
-              <h3>High-Stakes Students</h3>
-              <p>Exams, dense syllabi, and calm recall under pressure without pulling all-nighters.</p>
-            </article>
-
-            <article class="learner-card">
-              <div class="learner-photo">
-                <img src="./assets/audience-professional.jpg" alt="Professional writing notes on clipboard" />
-              </div>
-              <h3>Upskilling Professionals</h3>
-              <p>Certifications, new roles, and steady learning after demanding work hours.</p>
-            </article>
-
-            <article class="learner-card">
-              <div class="learner-photo">
-                <img src="./assets/audience-language.jpg" alt="Language learner holding open book" />
-              </div>
-              <h3>Language Learners</h3>
-              <p>Vocabulary retention, native cadence, and stronger listening confidence.</p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <!-- Slide-Over Pre-Order Bag Drawer -->
@@ -377,6 +276,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js?v=4"></script>
+  <script type="module" src="./js/main.js?v=5"></script>
 </body>
 </html>

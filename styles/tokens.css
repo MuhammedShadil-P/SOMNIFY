@@ -1,24 +1,32 @@
 /* ==========================================================================
-   SOMNIFY Design Tokens — Calm Warm Minimalist Storefront
+   SOMNIFY Design Tokens — Light (#FAF7F2) & Dark (#0D0F14) Theme System
    ========================================================================== */
 
-:root {
-  /* Warm Light Surfaces & Dark Charcoal Ink */
+:root,
+[data-theme="light"] {
+  /* Light Mode Surfaces & Ink */
   --bg-page: #FAF7F2;
   --bg-surface: #F5F1E8;
   --bg-card: #FFFFFF;
   --bg-ink: #141414;
   --bg-ink-soft: #1C1C1E;
 
-  /* Text & Borders */
   --ink: #141414;
   --ink-secondary: #44423D;
   --ink-muted: #76726A;
   --ink-on-dark: #FAF7F2;
-  --ink-on-dark-muted: rgba(250, 247, 242, 0.7);
+  --ink-on-dark-muted: rgba(250, 247, 242, 0.72);
+
   --border-hairline: rgba(20, 20, 20, 0.1);
   --border-strong: rgba(20, 20, 20, 0.22);
   --border-dark: rgba(250, 247, 242, 0.16);
+
+  /* Header & Rope Tokens */
+  --header-bg: rgba(250, 247, 242, 0.92);
+  --rope-cord: #2E2C28;
+  --rope-knob-fill: #141414;
+  --rope-knob-ring: #E8B84B;
+  --rope-mount: #141414;
 
   /* Accents */
   --yellow-pill: #E8B84B;
@@ -46,4 +54,32 @@
   --container-max: 1160px;
   --gutter: clamp(1.25rem, 4vw, 2.75rem);
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  /* Dark Mode Surfaces & Ink */
+  --bg-page: #0D0F14;
+  --bg-surface: #14171F;
+  --bg-card: #181C26;
+  --bg-ink: #090B0F;
+  --bg-ink-soft: #151821;
+
+  --ink: #F5F5F7;
+  --ink-secondary: rgba(245, 245, 247, 0.8);
+  --ink-muted: rgba(245, 245, 247, 0.56);
+  --ink-on-dark: #F5F5F7;
+  --ink-on-dark-muted: rgba(245, 245, 247, 0.7);
+
+  --border-hairline: rgba(245, 245, 247, 0.12);
+  --border-strong: rgba(245, 245, 247, 0.24);
+  --border-dark: rgba(245, 245, 247, 0.16);
+
+  /* Header & Rope Tokens */
+  --header-bg: rgba(13, 15, 20, 0.9);
+  --rope-cord: #D6D3CB;
+  --rope-knob-fill: #F5F5F7;
+  --rope-knob-ring: #3B82F6;
+  --rope-mount: #F5F5F7;
+
+  --shadow-soft: 0 22px 52px -20px rgba(0, 0, 0, 0.65);
 }

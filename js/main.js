@@ -1,11 +1,11 @@
 /* ==========================================================================
-   SOMNIFY Multi-View Router & Interactive Views
+   SOMNIFY Multi-View Router, Pull-Rope Theme & Interactive Views
    ========================================================================== */
 
-import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS } from './data.js?v=4';
-import { initHeroScroll } from './hero-scroll.js?v=4';
-import { initEegLab, initDreamDashboard } from './charts.js?v=4';
-import { initStore } from './store.js?v=4';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS } from './data.js?v=5';
+import { initPullRope } from './pull-rope.js?v=5';
+import { initEegLab, initDreamDashboard } from './charts.js?v=5';
+import { initStore } from './store.js?v=5';
 
 function createToastController() {
   const toast = document.getElementById('toast');
@@ -19,11 +19,11 @@ function createToastController() {
   };
 }
 
-function initViewRouter(onViewChange) {
+function initViewRouter() {
   const views = document.querySelectorAll('[data-view]');
   const navLinks = document.getElementById('nav-links');
   const menuBtn = document.getElementById('mobile-menu-btn');
-  const validViews = new Set(['home', 'how-it-works', 'reviews', 'shop', 'dashboard-learners']);
+  const validViews = new Set(['home', 'how-it-works', 'reviews', 'shop']);
 
   function setView(viewName, updateHash = true) {
     const target = validViews.has(viewName) ? viewName : 'home';
@@ -50,7 +50,6 @@ function initViewRouter(onViewChange) {
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (onViewChange) onViewChange(target);
   }
 
   document.addEventListener('click', (e) => {
@@ -95,7 +94,7 @@ function initSmartAlarmTimeline() {
 
     detail.innerHTML = `
       <div style="flex:1 1 300px;">
-        <div class="mono-num" style="font-size:0.72rem;color:var(--accent);font-weight:600;">
+        <div class="mono-num" style="font-size:0.72rem;color:var(--accent-glow);font-weight:600;">
           ${phase.time} • ${phase.label}
         </div>
         <strong style="display:block;font-family:var(--font-display);font-size:1rem;margin-top:0.2rem;">
@@ -103,7 +102,7 @@ function initSmartAlarmTimeline() {
         </strong>
         <p style="margin:0.3rem 0 0;font-size:0.86rem;color:var(--ink-secondary);">${phase.detail}</p>
       </div>
-      <div class="mono-num" style="flex:0 1 320px;background:var(--bg-card);border:1px solid var(--border-hairline);padding:0.75rem 0.95rem;border-radius:var(--radius-xs);font-size:0.76rem;">
+      <div class="mono-num" style="flex:0 1 320px;background:var(--bg-surface);border:1px solid var(--border-hairline);padding:0.75rem 0.95rem;border-radius:var(--radius-xs);font-size:0.76rem;">
         ${phase.recapLine}
       </div>
     `;
@@ -142,7 +141,7 @@ function initQuietMomentsStepper() {
 
     panel.innerHTML = `
       <div style="flex:1 1 340px;">
-        <div class="mono-num" style="font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:0.25rem;">
+        <div class="mono-num" style="font-size:0.72rem;color:var(--accent-glow);font-weight:600;margin-bottom:0.25rem;">
           MOMENT ${m.num} / 05 — ${m.title}
         </div>
         <h3 class="display-md" style="margin-bottom:0.3rem;">${m.heading}</h3>
@@ -249,12 +248,10 @@ function initReviewsView() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const showToast = createToastController();
-  const heroController = initHeroScroll();
-  initViewRouter((view) => {
-    if (view === 'home' && heroController) {
-      requestAnimationFrame(() => heroController.refresh());
-    }
+  initPullRope((theme) => {
+    showToast(theme === 'black' ? 'Dark mode enabled' : 'Light mode enabled');
   });
+  initViewRouter();
   initEegLab();
   initDreamDashboard();
   initSmartAlarmTimeline();
