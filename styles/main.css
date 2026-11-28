@@ -193,36 +193,7 @@ a {
 }
 
 body.is-home .site-header {
-  background-color: rgba(12, 12, 14, 0.78);
-  border-bottom-color: rgba(255, 255, 255, 0.1);
-  color: #FAF7F2;
-}
-
-body.is-home .site-header svg circle:first-child {
-  stroke: #FAF7F2;
-}
-
-body.is-home .nav-link {
-  color: rgba(250, 247, 242, 0.68);
-}
-
-body.is-home .nav-link:hover,
-body.is-home .nav-link.is-active {
-  color: #FAF7F2;
-}
-
-body.is-home .nav-link.is-active::after {
-  background-color: var(--yellow-pill);
-}
-
-body.is-home .header-actions .btn--dark {
-  background-color: #FAF7F2;
-  color: #141414;
-}
-
-body.is-home .mobile-menu-btn {
-  border-color: rgba(250, 247, 242, 0.35);
-  color: #FAF7F2;
+  display: none;
 }
 
 .header-inner {
@@ -310,7 +281,7 @@ body.is-home .mobile-menu-btn {
    ========================================================================== */
 .home-view.is-active {
   position: relative;
-  min-height: calc(100dvh - 68px);
+  min-height: 100dvh;
   display: flex;
   background-color: #0B0B0D;
   background-image:
@@ -323,12 +294,12 @@ body.is-home .mobile-menu-btn {
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  padding-block: clamp(1.25rem, 3vh, 2.25rem);
+  padding-block: clamp(1.75rem, 4vh, 2.75rem);
 }
 
 .home-shell {
   width: 100%;
-  min-height: calc(100dvh - 68px - clamp(2.5rem, 6vh, 4.5rem));
+  min-height: calc(100dvh - clamp(3.5rem, 8vh, 5.5rem));
   display: flex;
   flex-direction: row;
   justify-content: space-between;
