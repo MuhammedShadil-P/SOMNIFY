@@ -1,132 +1,241 @@
 /* ==========================================================================
-   SOMNIFY Interactive Charts — EEG Sleep-Stage Lab & Dream-Dashboard SVG
+   SOMNIFY Interactive Charts — Simulated Sleep Dashboard Demo & Dream-Dashboard
    ========================================================================== */
 
-import { EEG_STAGES, DASHBOARD_NIGHTS } from './data.js?v=4';
+import { SLEEP_SCENARIOS, DASHBOARD_NIGHTS } from './data.js?v=9';
 
-export function initEegLab() {
-  const pillsRoot = document.getElementById('eeg-stage-pills');
-  const lanesRoot = document.getElementById('eeg-lanes');
-  const readoutRoot = document.getElementById('eeg-readout');
-  const simBtn = document.getElementById('eeg-sim-btn');
+export function initSimulatedSleepDemo() {
+  const root = document.getElementById('sleep-demo-root');
+  if (!root) return;
 
-  if (!pillsRoot || !lanesRoot || !readoutRoot) return;
-
-  let activeId = 'deep';
+  let scenarioKey = 'exam';
+  let scrubIndex = 2;
   let simTimer = null;
 
-  function makeSlashSegments(stage) {
-    const count = 12;
-    const width = 560;
-    const step = width / count;
-    const amp = stage.pattern === 'shallow' ? 6 : stage.pattern === 'medium' ? 10 : 14;
-    let paths = '';
-
-    for (let i = 0; i < count; i++) {
-      const x1 = 10 + i * step;
-      const x2 = x1 + step * 0.62;
-      const y1 = i % 2 === 0 ? 18 - amp : 18 + amp;
-      const y2 = i % 2 === 0 ? 18 + amp : 18 - amp;
-      paths += `<line x1="${x1.toFixed(1)}" y1="${y1}" x2="${x2.toFixed(1)}" y2="${y2}" stroke="${stage.color}" stroke-width="2.4" stroke-linecap="round" />`;
-    }
-
-    const windowBlock = stage.receptive
-      ? `<rect x="${stage.id === 'deep' ? 132 : 342}" y="4" width="170" height="28" rx="6" fill="#1D4ED8" fill-opacity="0.14" stroke="#1D4ED8" stroke-opacity="0.28" stroke-width="1" />`
-      : '';
-
-    return `
-      <svg class="eeg-lane-svg" viewBox="0 0 580 36" preserveAspectRatio="none" aria-hidden="true">
-        <line x1="0" y1="18" x2="580" y2="18" stroke="rgba(14,14,16,0.14)" stroke-width="1" />
-        ${windowBlock}
-        ${paths}
-      </svg>
-    `;
-  }
-
-  function render() {
-    const current = EEG_STAGES.find((s) => s.id === activeId) || EEG_STAGES[2];
-
-    pillsRoot.innerHTML = EEG_STAGES.map(
-      (s) => `
-      <button type="button" class="stage-pill ${s.id === activeId ? 'is-active' : ''}" data-stage="${s.id}">
-        ${s.label}${s.receptive ? ' •' : ''}
-      </button>
-    `
-    ).join('');
-
-    lanesRoot.innerHTML = EEG_STAGES.map(
-      (s) => `
-      <div class="eeg-lane ${s.id === activeId ? 'is-highlighted' : ''} ${s.receptive ? 'is-receptive' : ''}" data-lane="${s.id}">
-        <span class="eeg-lane-label" style="color:${s.color}">${s.label}</span>
-        <div class="eeg-lane-track">${makeSlashSegments(s)}</div>
-        <span class="receptive-window-badge">${s.badge}</span>
-      </div>
-    `
-    ).join('');
-
-    readoutRoot.innerHTML = `
-      <div class="readout-cell">
-        <span>Active Stage</span>
-        <strong style="color:${current.color}">${current.label}</strong>
-      </div>
-      <div class="readout-cell">
-        <span>EEG Signature</span>
-        <strong>${current.freq}</strong>
-      </div>
-      <div class="readout-cell">
-        <span>Acoustic Output</span>
-        <strong>${current.db}</strong>
-      </div>
-      <div class="readout-cell">
-        <span>Playback Mode</span>
-        <strong>${current.playbackState}</strong>
-      </div>
-    `;
-
-    const descEl = document.getElementById('eeg-stage-desc');
-    if (descEl) descEl.textContent = current.description;
-  }
-
-  pillsRoot.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-stage]');
-    if (!btn) return;
-    stopSim();
-    activeId = btn.dataset.stage;
-    render();
-  });
-
-  lanesRoot.addEventListener('click', (e) => {
-    const lane = e.target.closest('[data-lane]');
-    if (!lane) return;
-    stopSim();
-    activeId = lane.dataset.lane;
-    render();
-  });
-
-  function stopSim() {
+  function stopAutoPlay() {
     if (simTimer) {
       clearInterval(simTimer);
       simTimer = null;
-      if (simBtn) simBtn.textContent = 'Simulate Sleep Cycle';
     }
   }
 
-  if (simBtn) {
-    simBtn.addEventListener('click', () => {
+  function render() {
+    const scenario = SLEEP_SCENARIOS[scenarioKey] || SLEEP_SCENARIOS.exam;
+    const points = scenario.hypnogram;
+    const activePt = points[scrubIndex] || points[0];
+
+    const W = 620;
+    const H = 228;
+    const padL = 62;
+    const padR = 22;
+    const padT = 22;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const xAt = (i) => padL + (i / (points.length - 1)) * plotW;
+    // Level 3 = AWAKE (top), 2 = REM, 1 = LIGHT, 0 = DEEP (bottom)
+    const yStage = (lvl) => padT + ((3 - lvl) / 3) * plotH;
+    const yAbs = (pct) => padT + plotH - (pct / 100) * plotH;
+
+    const stagesRows = [
+      { label: 'AWAKE', lvl: 3, color: '#76726A' },
+      { label: 'REM', lvl: 2, color: '#3B82F6' },
+      { label: 'LIGHT', lvl: 1, color: '#94A3B8' },
+      { label: 'DEEP', lvl: 0, color: '#1D4ED8' },
+    ];
+
+    const gridSvg = stagesRows
+      .map((row) => {
+        const y = yStage(row.lvl);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
+          <text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="${row.color}">${row.label}</text>
+        `;
+      })
+      .join('');
+
+    const receptiveBands = points
+      .map((pt, i) => {
+        if (!pt.playback) return '';
+        const x = xAt(i);
+        const bw = plotW / (points.length - 1);
+        return `<rect x="${x - bw * 0.42}" y="${padT - 6}" width="${bw * 0.84}" height="${plotH + 12}" rx="8" fill="#3B82F6" fill-opacity="0.12" stroke="#3B82F6" stroke-opacity="0.24" stroke-width="1" />`;
+      })
+      .join('');
+
+    const stagePath = points
+      .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i)} ${yStage(pt.level)}`)
+      .join(' ');
+
+    const absPath = points
+      .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i)} ${yAbs(pt.absorption)}`)
+      .join(' ');
+
+    const activeX = xAt(scrubIndex);
+
+    const nodesSvg = points
+      .map((pt, i) => {
+        const x = xAt(i);
+        const y = yStage(pt.level);
+        const isSel = i === scrubIndex;
+        return `
+          <g class="sleep-node" data-scrub-idx="${i}" style="cursor:pointer;">
+            <circle cx="${x}" cy="${y}" r="${isSel ? 7 : 4.5}" fill="${pt.playback ? '#3B82F6' : '#E8B84B'}" stroke="#FFFFFF" stroke-width="2" />
+            <rect x="${x - 22}" y="${padT - 8}" width="44" height="${plotH + 34}" fill="transparent" />
+            <text x="${x}" y="${H - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="${isSel ? '700' : '500'}" fill="${isSel ? '#3B82F6' : 'currentColor'}" fill-opacity="${isSel ? '1' : '0.68'}">${pt.time}</text>
+          </g>
+        `;
+      })
+      .join('');
+
+    root.innerHTML = `
+      <div class="sleep-demo-disclaimer" role="note">
+        <span class="disclaimer-pill">SIMULATED DEMO</span>
+        <span>Simulated Interactive Demo — Sample data for preview purposes only; not actual measured EEG or medical data.</span>
+      </div>
+
+      <div class="sleep-demo-header">
+        <div>
+          <div class="section-kicker">INTERACTIVE SLEEP TELEMETRY PREVIEW</div>
+          <h3 class="display-md" style="margin-bottom:0.3rem;">Simulated Sleep Dashboard Demo</h3>
+          <p class="sleep-demo-sub">${scenario.subtitle}</p>
+        </div>
+        <div class="sleep-scenario-tabs" role="group" aria-label="Choose simulated sleep night scenario">
+          ${Object.values(SLEEP_SCENARIOS)
+            .map(
+              (sc) => `
+            <button type="button" class="stage-pill ${sc.id === scenarioKey ? 'is-active' : ''}" data-scenario="${sc.id}">
+              ${sc.label}
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="sleep-env-strip">
+        <div class="sleep-env-pill">
+          <span>Session Duration</span>
+          <strong class="mono-num">${scenario.totalSleep} • ${scenario.receptiveMinutes}</strong>
+        </div>
+        <div class="sleep-env-pill">
+          <span>Sound &amp; Environment</span>
+          <strong class="mono-num">${scenario.ambientDb} • ${scenario.playbackDb}</strong>
+        </div>
+        <div class="sleep-env-pill">
+          <span>Active Study Deck</span>
+          <strong>${scenario.activeTrack}</strong>
+        </div>
+      </div>
+
+      <div class="sleep-hypno-box">
+        <div class="sleep-hypno-legend">
+          <span class="legend-chip"><i style="background:#1D4ED8"></i>Sleep Stage Cycle</span>
+          <span class="legend-chip"><i style="background:#10B981"></i>Recall Absorption Curve</span>
+          <span class="legend-chip"><i style="background:rgba(59,130,246,0.35)"></i>Receptive Playback Window</span>
+        </div>
+        <svg class="sleep-hypno-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Simulated sleep stage hypnogram from 23:00 to 07:00">
+          ${gridSvg}
+          ${receptiveBands}
+          <line x1="${activeX}" y1="${padT - 8}" x2="${activeX}" y2="${padT + plotH + 6}" stroke="#E8B84B" stroke-width="2" stroke-dasharray="4 3" />
+          <path d="${absPath}" fill="none" stroke="#10B981" stroke-width="2.2" stroke-dasharray="5 4" />
+          <path d="${stagePath}" fill="none" stroke="#3B82F6" stroke-width="2.8" stroke-linejoin="round" />
+          ${nodesSvg}
+        </svg>
+
+        <div class="sleep-scrubber-bar">
+          <label for="sleep-night-scrubber" class="mono-num">
+            Night Scrubber: <strong>${activePt.time}</strong>
+          </label>
+          <input
+            type="range"
+            id="sleep-night-scrubber"
+            min="0"
+            max="${points.length - 1}"
+            value="${scrubIndex}"
+            aria-label="Scrub simulated night timeline"
+          />
+          <button type="button" class="btn btn--dark btn--sm" id="sleep-demo-play-btn">
+            ${simTimer ? 'Pause Night' : 'Play Night'}
+          </button>
+        </div>
+      </div>
+
+      <div class="eeg-readout">
+        <div class="readout-cell">
+          <span>Selected Time</span>
+          <strong class="mono-num">${activePt.time}</strong>
+        </div>
+        <div class="readout-cell">
+          <span>Simulated Stage</span>
+          <strong>${activePt.stage}</strong>
+        </div>
+        <div class="readout-cell">
+          <span>Playback State</span>
+          <strong style="color:${activePt.playback ? '#3B82F6' : 'var(--ink-muted)'}">${activePt.audio}</strong>
+        </div>
+        <div class="readout-cell">
+          <span>Overnight Absorption</span>
+          <strong class="mono-num" style="color:#10B981">${activePt.absorption}%</strong>
+        </div>
+      </div>
+
+      <p class="sleep-step-note">${activePt.note}</p>
+
+      <div class="morning-summary-card">
+        <div>
+          <span class="section-kicker" style="margin-bottom:0.2rem;">MORNING SUMMARY CARD</span>
+          <strong style="font-family:var(--font-display);font-size:1.05rem;">${scenario.absorptionGain}</strong>
+          <p style="margin:0.35rem 0 0;font-size:0.86rem;color:var(--ink-secondary);line-height:1.5;">
+            ${scenario.morningSummary}
+          </p>
+        </div>
+        <div class="morning-badge mono-num">07:00 READY</div>
+      </div>
+    `;
+  }
+
+  root.addEventListener('click', (e) => {
+    const scenarioBtn = e.target.closest('[data-scenario]');
+    if (scenarioBtn) {
+      stopAutoPlay();
+      scenarioKey = scenarioBtn.dataset.scenario;
+      scrubIndex = 2;
+      render();
+      return;
+    }
+
+    const node = e.target.closest('[data-scrub-idx]');
+    if (node) {
+      stopAutoPlay();
+      scrubIndex = Number(node.dataset.scrubIdx);
+      render();
+      return;
+    }
+
+    if (e.target.id === 'sleep-demo-play-btn') {
       if (simTimer) {
-        stopSim();
+        stopAutoPlay();
+        render();
         return;
       }
-      simBtn.textContent = 'Pause Cycle Sim';
-      const order = ['awake', 'light', 'deep', 'rem'];
-      let idx = Math.max(0, order.indexOf(activeId));
+      const totalPts = (SLEEP_SCENARIOS[scenarioKey] || SLEEP_SCENARIOS.exam).hypnogram.length;
       simTimer = setInterval(() => {
-        idx = (idx + 1) % order.length;
-        activeId = order[idx];
+        scrubIndex = (scrubIndex + 1) % totalPts;
         render();
-      }, 2100);
-    });
-  }
+      }, 1500);
+      render();
+    }
+  });
+
+  root.addEventListener('input', (e) => {
+    if (e.target.id === 'sleep-night-scrubber') {
+      stopAutoPlay();
+      scrubIndex = Number(e.target.value);
+      render();
+    }
+  });
 
   render();
 }

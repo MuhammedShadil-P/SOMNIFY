@@ -32,6 +32,9 @@ export const COLORS = [
     label: 'Midnight Blue',
     hex: '#1B2A4A',
     led: 'Blue LED',
+    ledHex: '#3B82F6',
+    metalness: 0.42,
+    roughness: 0.34,
     image: './assets/colors/midnight-blue.jpg',
   },
   {
@@ -39,6 +42,9 @@ export const COLORS = [
     label: 'Brushed Bronze',
     hex: '#9C7A54',
     led: 'Amber LED',
+    ledHex: '#F59E0B',
+    metalness: 0.78,
+    roughness: 0.28,
     image: './assets/colors/brushed-bronze.jpg',
   },
   {
@@ -46,6 +52,9 @@ export const COLORS = [
     label: 'Cream Ivory',
     hex: '#E5DEC9',
     led: 'Warm Gold LED',
+    ledHex: '#FACC15',
+    metalness: 0.14,
+    roughness: 0.62,
     image: './assets/colors/cream-ivory.jpg',
   },
   {
@@ -53,6 +62,9 @@ export const COLORS = [
     label: 'Titanium Silver',
     hex: '#8E969E',
     led: 'Ice-Blue LED',
+    ledHex: '#7DD3FC',
+    metalness: 0.85,
+    roughness: 0.24,
     image: './assets/colors/titanium-silver.jpg',
   },
   {
@@ -60,6 +72,9 @@ export const COLORS = [
     label: 'Forest Emerald',
     hex: '#1E4D3B',
     led: 'Mint-Cyan LED',
+    ledHex: '#2DD4BF',
+    metalness: 0.22,
+    roughness: 0.56,
     image: './assets/colors/forest-emerald.jpg',
   },
   {
@@ -67,6 +82,9 @@ export const COLORS = [
     label: 'Olive Moss',
     hex: '#4B5335',
     led: 'Lime LED',
+    ledHex: '#A3E635',
+    metalness: 0.2,
+    roughness: 0.58,
     image: './assets/colors/olive-moss.jpg',
   },
   {
@@ -74,6 +92,9 @@ export const COLORS = [
     label: 'Terracotta Copper',
     hex: '#7C3F2C',
     led: 'Orange LED',
+    ledHex: '#FB923C',
+    metalness: 0.65,
+    roughness: 0.32,
     image: './assets/colors/terracotta-copper.jpg',
   },
   {
@@ -81,7 +102,60 @@ export const COLORS = [
     label: 'Crimson Burgundy',
     hex: '#6B232E',
     led: 'Coral-Red LED',
+    ledHex: '#FB7185',
+    metalness: 0.45,
+    roughness: 0.36,
     image: './assets/colors/crimson-burgundy.jpg',
+  },
+];
+
+export const PROMO_CODES = {
+  SLEEP15: { code: 'SLEEP15', rate: 0.15, label: '15% Off Sleep Week Perks' },
+  STUDENT20: { code: 'STUDENT20', rate: 0.2, label: '20% Off Scholar Verification' },
+};
+
+export const SHIPPING_REGIONS = [
+  {
+    id: 'in',
+    label: 'India — Free Express',
+    courier: 'Bluedart Express Priority',
+    cost: 0,
+    window: 'May 12 – May 15',
+  },
+  {
+    id: 'us-std',
+    label: 'United States — Free Standard',
+    courier: 'Tracked Ground Dispatch',
+    cost: 0,
+    window: 'May 16 – May 20',
+  },
+  {
+    id: 'us-exp',
+    label: 'United States — Express ($15)',
+    courier: 'DHL Priority Air',
+    cost: 15,
+    window: 'May 12 – May 14',
+  },
+  {
+    id: 'uk-eu-std',
+    label: 'UK & Europe — Free Standard',
+    courier: 'Tracked EU Priority',
+    cost: 0,
+    window: 'May 15 – May 19',
+  },
+  {
+    id: 'uk-eu-exp',
+    label: 'UK & Europe — Express ($15)',
+    courier: 'DHL Europe Express',
+    cost: 15,
+    window: 'May 12 – May 14',
+  },
+  {
+    id: 'row',
+    label: 'Rest of World — Standard ($18)',
+    courier: 'Global Air Tracked',
+    cost: 18,
+    window: 'May 18 – May 25',
   },
 ];
 
@@ -383,6 +457,108 @@ export const REVIEWS = [
     quote:
       'I queue twenty minutes of liaison and listening drills before bed and drift off in silence. Knowing the audio pauses if I stir gives total peace of mind.',
     dashboardStat: '8h 02m Sleep • 95% Recall',
+  },
+];
+
+export const SLEEP_SCENARIOS = {
+  exam: {
+    id: 'exam',
+    label: 'Exam Prep Night',
+    subtitle: 'USMLE Pharmacology + Organic Synthesis Audio Deck',
+    totalSleep: '07h 42m Total',
+    receptiveMinutes: '48m Receptive Playback',
+    ambientDb: '31 dB Quiet',
+    playbackDb: '24 dB Whisper',
+    activeTrack: 'Beta-Blocker Pathways & Receptor Subtypes (84% Retention)',
+    absorptionGain: '+28% Morning Recall',
+    morningSummary:
+      '5 full sleep cycles completed cleanly. 48 minutes of low-volume mnemonic cues delivered exclusively inside N3 Deep & REM windows with zero micro-arousals.',
+    hypnogram: [
+      { time: '23:00', stage: 'AWAKE', level: 3, playback: false, absorption: 0, audio: '0 dB Muted', note: 'In-ear EEG confirms baseline wakefulness; acoustic buffer waiting silently.' },
+      { time: '00:00', stage: 'LIGHT', level: 1, playback: false, absorption: 6, audio: '0 dB Muted', note: 'N1/N2 transition stabilizes — Somnify stays silent to protect sleep onset.' },
+      { time: '01:00', stage: 'DEEP', level: 0, playback: true, absorption: 34, audio: '23 dB Active', note: 'Slow-wave N3 lock detected: receptor binding cues phase-synced to delta peaks.' },
+      { time: '02:00', stage: 'DEEP', level: 0, playback: true, absorption: 58, audio: '24 dB Active', note: 'Continuous Deep stability — metabolic clearance flashcards delivered smoothly.' },
+      { time: '03:00', stage: 'REM', level: 2, playback: true, absorption: 74, audio: '22 dB Active', note: 'First prolonged REM window links reaction mechanisms with clinical vignettes.' },
+      { time: '04:00', stage: 'LIGHT', level: 1, playback: false, absorption: 76, audio: '0 dB Muted', note: 'Natural posture shift detected — playback pauses within 180 ms.' },
+      { time: '05:00', stage: 'DEEP', level: 0, playback: true, absorption: 88, audio: '23 dB Active', note: 'Second deep reinforcement pass cements high-yield drug side-effect pairs.' },
+      { time: '06:00', stage: 'REM', level: 2, playback: true, absorption: 94, audio: '22 dB Active', note: 'Late-night REM consolidation closes overnight study queue cleanly.' },
+      { time: '07:00', stage: 'AWAKE', level: 3, playback: false, absorption: 94, audio: '5-Min Recap', note: 'Gentle boundary chime fires during light edge, followed by sharp 5-min recap.' },
+    ],
+  },
+  language: {
+    id: 'language',
+    label: 'Language Vocabulary Night',
+    subtitle: 'Spanish C1 Phrasal Listening & Cadence Shadowing',
+    totalSleep: '07h 56m Total',
+    receptiveMinutes: '52m Receptive Playback',
+    ambientDb: '29 dB Quiet',
+    playbackDb: '23 dB Whisper',
+    activeTrack: 'Subjunctive Idioms & Native Pitch Cadence (91% Familiarity)',
+    absorptionGain: '+31% Listening Recognition',
+    morningSummary:
+      'Consistent acoustic cadence cues aligned to REM & Deep epochs boosted morning spoken comprehension without disturbing total sleep architecture.',
+    hypnogram: [
+      { time: '23:00', stage: 'AWAKE', level: 3, playback: false, absorption: 0, audio: '0 dB Muted', note: 'Quiet wind-down while 120 tagged vocabulary pairs stage locally on earbuds.' },
+      { time: '00:00', stage: 'LIGHT', level: 1, playback: false, absorption: 4, audio: '0 dB Muted', note: 'Light sleep stabilization; zero audio emission during N1-N2 descent.' },
+      { time: '01:00', stage: 'DEEP', level: 0, playback: true, absorption: 29, audio: '22 dB Active', note: 'Syllable-timed acoustic spacing replays core verb conjugations softly.' },
+      { time: '02:00', stage: 'REM', level: 2, playback: true, absorption: 54, audio: '24 dB Active', note: 'REM auditory cortex activation enhances native pronunciation cadence binding.' },
+      { time: '03:00', stage: 'LIGHT', level: 1, playback: false, absorption: 56, audio: '0 dB Muted', note: 'Brief transition into N2; adaptive gain ramps smoothly down to silence.' },
+      { time: '04:00', stage: 'DEEP', level: 0, playback: true, absorption: 77, audio: '23 dB Active', note: 'Deep consolidation pairs spoken Spanish idioms with English gloss cues.' },
+      { time: '05:00', stage: 'REM', level: 2, playback: true, absorption: 90, audio: '23 dB Active', note: 'Extended morning REM block replays contextual dialogue snippets cleanly.' },
+      { time: '06:00', stage: 'REM', level: 2, playback: true, absorption: 95, audio: '21 dB Active', note: 'Final light REM pass primes active recall ahead of morning Smart Alarm.' },
+      { time: '07:00', stage: 'AWAKE', level: 3, playback: false, absorption: 95, audio: '5-Min Recap', note: '5-minute morning active quiz confirms 95% phrase recognition.' },
+    ],
+  },
+  recovery: {
+    id: 'recovery',
+    label: 'Deep Recovery Night',
+    subtitle: 'Light 22-Minute Reinforcement • Recovery First Priority',
+    totalSleep: '08h 18m Total',
+    receptiveMinutes: '24m Receptive Playback',
+    ambientDb: '28 dB Quiet',
+    playbackDb: '21 dB Whisper',
+    activeTrack: 'Executive Summary Deck + Pink-Noise Breath Pacing',
+    absorptionGain: '100% Recovery Guard',
+    morningSummary:
+      'Recovery-First safeguard limited audio to two 12-minute windows after fatigue telemetry detected elevated strain, preserving 8h 18m restorative rest.',
+    hypnogram: [
+      { time: '23:00', stage: 'AWAKE', level: 3, playback: false, absorption: 0, audio: '0 dB Muted', note: 'Recovery-First profile caps nightly study output when sleep debt is detected.' },
+      { time: '00:00', stage: 'LIGHT', level: 1, playback: false, absorption: 0, audio: '0 dB Muted', note: 'Silence preserved throughout initial sleep onset.' },
+      { time: '01:00', stage: 'DEEP', level: 0, playback: false, absorption: 8, audio: '0 dB Muted', note: 'First slow-wave block kept un-cued to maximize physical restoration.' },
+      { time: '02:00', stage: 'DEEP', level: 0, playback: true, absorption: 36, audio: '21 dB Active', note: 'Single 12-minute low-SPL pass reinforces 15 headline flashcards.' },
+      { time: '03:00', stage: 'LIGHT', level: 1, playback: false, absorption: 38, audio: '0 dB Muted', note: 'Micro-EEG holds audio off during shallow sleep transition.' },
+      { time: '04:00', stage: 'REM', level: 2, playback: true, absorption: 68, audio: '21 dB Active', note: 'Brief second receptive pass completes lightweight overnight cue list.' },
+      { time: '05:00', stage: 'DEEP', level: 0, playback: false, absorption: 70, audio: '0 dB Muted', note: 'Full acoustic mute for uninterrupted restorative morning rest.' },
+      { time: '06:00', stage: 'LIGHT', level: 1, playback: false, absorption: 70, audio: '0 dB Muted', note: 'Gradual heart-rate and EEG lightening tracked toward Smart Alarm.' },
+      { time: '07:00', stage: 'AWAKE', level: 3, playback: false, absorption: 70, audio: '5-Min Recap', note: 'Rested wake-up score 97% with optional 5-minute morning refresher.' },
+    ],
+  },
+};
+
+export const PRODUCT_COMPARISON = [
+  {
+    criterion: 'Features',
+    somnify: 'In-ear gold EEG contacts trigger 22–24 dB playback strictly in stable Deep & REM windows, paired with cycle-boundary Smart Alarm and a 5-min morning recap.',
+    headbands: 'Flat Bluetooth speakers inside a fabric band stream continuous audio or white noise all night with zero sleep-stage detection.',
+    apps: 'Phone microphone/motion timer plays continuous loops from a bedside speaker or standard buds without knowing if you are awake or in N3 Deep sleep.',
+  },
+  {
+    criterion: 'Comfort',
+    somnify: '4.2 mm flush liquid-silicone chassis sits inside the outer ear bowl (concha) so side sleepers feel zero hard shell pressure against a pillow.',
+    headbands: 'No inner-ear pressure, though fabric wraps often shift while tossing, press seams onto the temple, and trap warmth overnight.',
+    apps: 'Bedside speaker has zero ear contact (disturbs partners), while normal TWS stems jut 12–16 mm outward and ache for side sleepers.',
+  },
+  {
+    criterion: 'Usage',
+    somnify: 'Queue studied lecture cards or vocab in Dream-Dashboard before bed; earbuds run autonomously offline overnight and sync recall maps by morning.',
+    headbands: 'Requires phone Bluetooth playback running continuously all night and manual playlist stop timers.',
+    apps: 'Plays straight audio files continuously; helpful for falling asleep, less effective for targeted pre-studied recall cues.',
+  },
+  {
+    criterion: 'Honest Limitations',
+    somnify: 'Reinforces material you already studied — cannot teach complex math or new subjects from zero; requires nightly pebble-case charging; higher upfront hardware price ($249+).',
+    headbands: 'Cannot detect Deep/REM stages, leaks audio at higher volume, and warm fabric requires frequent washing (~$35–$120).',
+    apps: 'Least expensive ($0–$15/mo), but continuous playback during light sleep can fragment sleep quality and shares room noise.',
   },
 ];
 

@@ -14,8 +14,8 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/tokens.css?v=8" />
-  <link rel="stylesheet" href="./styles/main.css?v=8" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=9" />
+  <link rel="stylesheet" href="./styles/main.css?v=9" />
 </head>
 <body class="is-home">
 
@@ -85,24 +85,7 @@
         </div>
 
         <div class="science-stack">
-          <div class="panel-card">
-            <div class="section-kicker">REAL-TIME EEG SENSING</div>
-            <h3 class="display-md" style="margin-bottom:0.5rem;">Deep &amp; REM Receptive Windows</h3>
-            <p style="margin:0 0 1.25rem;color:var(--ink-secondary);max-width:62ch;">
-              Embedded EEG sensors map sleep depth in real time. Neuro-acoustic playback fades in
-              only during receptive Deep and REM windows, then recedes before disturbing recovery.
-            </p>
-
-            <div class="eeg-controls">
-              <div class="stage-pills" id="eeg-stage-pills" role="group" aria-label="Select sleep stage"></div>
-              <button type="button" class="btn btn--dark btn--sm" id="eeg-sim-btn">
-                Simulate Sleep Cycle
-              </button>
-            </div>
-            <div class="eeg-lanes" id="eeg-lanes"></div>
-            <p id="eeg-stage-desc" style="margin:0 0 1rem;color:var(--ink-secondary);font-size:0.9rem;"></p>
-            <div class="eeg-readout" id="eeg-readout"></div>
-          </div>
+          <div class="panel-card" id="sleep-demo-root"></div>
 
           <div class="panel-card split-2">
             <div class="photo-frame">
@@ -188,6 +171,8 @@
         <div class="filter-row" id="review-filters" role="group" aria-label="Filter reviews by learner type"></div>
 
         <div class="reviews-grid" id="reviews-grid"></div>
+
+        <div class="comparison-section" id="comparison-section"></div>
       </div>
     </section>
 
@@ -209,12 +194,46 @@
 
         <div class="shop-dark-card">
           <div>
-            <div class="product-frame">
-              <img
-                id="shop-product-img"
-                src="./assets/colors/midnight-blue.jpg"
-                alt="Somnify Gen 1 earbuds and charging case in Midnight Blue with Blue LED"
-              />
+            <div class="shop-viewer-tabs" role="tablist" aria-label="Product viewer mode">
+              <button type="button" class="viewer-mode-btn is-active" id="shop-mode-3d" role="tab">360° Interactive 3D</button>
+              <button type="button" class="viewer-mode-btn" id="shop-mode-studio" role="tab">Studio Photo + Ivory Lens</button>
+            </div>
+
+            <div id="shop-viewer-3d-wrap" class="viewer3d-wrap">
+              <div class="viewer3d-stage" id="shop-viewer-3d" aria-label="Interactive 360-degree 3D charging case and earbuds viewer"></div>
+              <div class="viewer3d-controls">
+                <button type="button" class="viewer-ctrl-btn" id="viewer-inspect-btn">Open Case / Inspect Earbuds</button>
+                <button type="button" class="viewer-ctrl-btn" id="viewer-close-btn" disabled>Close Case</button>
+                <button type="button" class="viewer-ctrl-btn" id="viewer-reset-btn">Reset Angle</button>
+              </div>
+              <div class="viewer3d-hint mono-num" id="viewer-stage-hint">
+                Drag 360° to rotate pebble case • Click case to open lid
+              </div>
+            </div>
+
+            <div id="shop-studio-wrap" class="studio-wrap" hidden>
+              <div class="product-frame studio-spotlight-stage" id="shop-studio-stage">
+                <img
+                  id="shop-product-img"
+                  src="./assets/colors/midnight-blue.jpg"
+                  alt="Somnify Gen 1 earbuds and charging case in Midnight Blue with Blue LED"
+                />
+                <img
+                  id="shop-ivory-overlay"
+                  class="studio-ivory-overlay"
+                  src="./assets/colors/cream-ivory.jpg"
+                  alt=""
+                  aria-hidden="true"
+                />
+                <div id="shop-ivory-ring" class="studio-ivory-ring" aria-hidden="true"></div>
+              </div>
+              <div class="viewer3d-controls">
+                <button type="button" class="viewer-ctrl-btn is-active" id="ivory-lens-toggle">Cream Ivory Lens: On</button>
+                <button type="button" class="viewer-ctrl-btn" id="apply-ivory-btn">Apply Cream Ivory</button>
+              </div>
+              <div class="viewer3d-hint mono-num">
+                Move cursor or tap over photo to preview Cream Ivory finish live
+              </div>
             </div>
 
             <div class="shop-swatch-bar">
@@ -266,6 +285,11 @@
       </div>
     </section>
 
+    <!-- VIEW 5: Dedicated Order Confirmation Page -->
+    <section class="app-view page-shell" data-view="order-confirmation" aria-label="Order Confirmation" aria-hidden="true">
+      <div class="container" id="order-confirmation-root"></div>
+    </section>
+
   </main>
 
   <!-- Slide-Over Pre-Order Bag Drawer -->
@@ -283,6 +307,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js?v=8"></script>
+  <script type="module" src="./js/main.js?v=9"></script>
 </body>
 </html>

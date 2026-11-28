@@ -2,11 +2,11 @@
    SOMNIFY Multi-View Router, Pull-Rope Theme, Hero Scroll & Tactile Polish
    ========================================================================== */
 
-import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS } from './data.js?v=8';
-import { initPullRope } from './pull-rope.js?v=8';
-import { initHeroScroll } from './hero-scroll.js?v=8';
-import { initEegLab, initDreamDashboard } from './charts.js?v=8';
-import { initStore } from './store.js?v=8';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=9';
+import { initPullRope } from './pull-rope.js?v=9';
+import { initHeroScroll } from './hero-scroll.js?v=9';
+import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=9';
+import { initStore } from './store.js?v=9';
 
 function createToastController() {
   const toast = document.getElementById('toast');
@@ -42,7 +42,7 @@ function initViewRouter(onViewChange) {
   const views = document.querySelectorAll('[data-view]');
   const navLinks = document.getElementById('nav-links');
   const menuBtn = document.getElementById('mobile-menu-btn');
-  const validViews = new Set(['home', 'how-it-works', 'reviews', 'shop']);
+  const validViews = new Set(['home', 'how-it-works', 'reviews', 'shop', 'order-confirmation']);
 
   function setView(viewName, updateHash = true) {
     const target = validViews.has(viewName) ? viewName : 'home';
@@ -263,6 +263,38 @@ function initReviewsView() {
     render();
   });
 
+  const compRoot = document.getElementById('comparison-section');
+  if (compRoot) {
+    compRoot.innerHTML = `
+      <div class="comparison-header">
+        <div class="section-kicker">HONEST PRODUCT COMPARISON</div>
+        <h3 class="display-md">How Somnify Compares — Trade-Offs Included</h3>
+        <p style="margin:0.35rem 0 0;color:var(--ink-secondary);max-width:66ch;">
+          Transparent side-by-side breakdown across features, overnight comfort, everyday usage, and real-world limitations.
+        </p>
+      </div>
+
+      <div class="comparison-matrix" role="table" aria-label="Comparison between Somnify Gen 1, Sleep Headphones, and Sleep Audio Apps">
+        <div class="comparison-row comparison-head" role="row">
+          <div class="comparison-cell comparison-topic" role="columnheader">Category</div>
+          <div class="comparison-cell comparison-somnify-col" role="columnheader">SOMNIFY Gen 1</div>
+          <div class="comparison-cell" role="columnheader">Sleep Headphones / Headbands</div>
+          <div class="comparison-cell" role="columnheader">Traditional Sleep Audio Apps</div>
+        </div>
+        ${PRODUCT_COMPARISON.map(
+          (row) => `
+          <div class="comparison-row ${row.criterion === 'Honest Limitations' ? 'is-limitations' : ''}" role="row">
+            <div class="comparison-cell comparison-topic" role="rowheader">${row.criterion}</div>
+            <div class="comparison-cell comparison-somnify-col" data-col-label="SOMNIFY Gen 1" role="cell">${row.somnify}</div>
+            <div class="comparison-cell" data-col-label="Sleep Headphones / Headbands" role="cell">${row.headbands}</div>
+            <div class="comparison-cell" data-col-label="Traditional Sleep Audio Apps" role="cell">${row.apps}</div>
+          </div>
+        `
+        ).join('')}
+      </div>
+    `;
+  }
+
   render();
 }
 
@@ -272,16 +304,16 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast(theme === 'black' ? 'Dark mode enabled' : 'Light mode enabled');
   });
   const heroController = initHeroScroll();
-  initViewRouter((view) => {
+  const setView = initViewRouter((view) => {
     if (view === 'home' && heroController) {
       requestAnimationFrame(() => heroController.refresh());
     }
   });
   initMagneticButtons();
-  initEegLab();
+  initSimulatedSleepDemo();
   initDreamDashboard();
   initSmartAlarmTimeline();
   initQuietMomentsStepper();
   initReviewsView();
-  initStore(showToast);
+  initStore(showToast, setView);
 });
