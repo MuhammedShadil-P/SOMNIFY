@@ -1,15 +1,15 @@
 /* ==========================================================================
-   SOMNIFY Storefront State — Pre-Order Configurator & Slide-Over Cart Drawer
+   SOMNIFY Storefront State — Color Swatches, Configurator & Cart Drawer
    ========================================================================== */
 
-import { BUNDLES, FINISHES, TIP_SIZES } from './data.js';
+import { BUNDLES, COLORS, TIP_SIZES } from './data.js?v=4';
 
-const STORAGE_KEY = 'somnify_cart_v1';
+const STORAGE_KEY = 'somnify_cart_v2';
 
 export function initStore(showToast) {
   let state = {
     bundleId: 'core',
-    finishId: 'obsidian-cobalt',
+    colorId: COLORS[0].id, // Midnight Blue default
     tipId: 'fit-kit',
     qty: 1,
     cart: loadCart(),
@@ -18,13 +18,15 @@ export function initStore(showToast) {
   };
 
   const bundleRoot = document.getElementById('bundle-options');
-  const finishRoot = document.getElementById('finish-options');
+  const swatchRoot = document.getElementById('shop-color-swatches');
+  const colorLabelEl = document.getElementById('shop-color-label');
+  const colorHeaderLabelEl = document.getElementById('config-color-value');
+  const productImgEl = document.getElementById('shop-product-img');
   const tipRoot = document.getElementById('tip-options');
   const qtyEl = document.getElementById('config-qty');
   const totalEl = document.getElementById('config-total');
   const savingsEl = document.getElementById('config-savings');
   const addConfigBtn = document.getElementById('add-configured-btn');
-  const heroQuickAddBtn = document.getElementById('hero-quick-add');
 
   const cartTrigger = document.getElementById('cart-trigger');
   const cartBadge = document.getElementById('cart-badge');
@@ -33,6 +35,12 @@ export function initStore(showToast) {
   const drawerClose = document.getElementById('drawer-close');
   const drawerBody = document.getElementById('drawer-body');
   const drawerFoot = document.getElementById('drawer-foot');
+
+  // Preload all 8 color variant images for instant zero-flicker switching
+  COLORS.forEach((c) => {
+    const img = new Image();
+    img.src = c.image;
+  });
 
   function loadCart() {
     try {
@@ -55,8 +63,26 @@ export function initStore(showToast) {
     return BUNDLES.find((b) => b.id === state.bundleId) || BUNDLES[0];
   }
 
+  function getSelectedColor() {
+    return COLORS.find((c) => c.id === state.colorId) || COLORS[0];
+  }
+
+  function updateProductImage(color) {
+    if (!productImgEl) return;
+    if (productImgEl.getAttribute('src') === color.image) return;
+
+    productImgEl.classList.add('is-fading');
+    setTimeout(() => {
+      productImgEl.src = color.image;
+      productImgEl.alt = `Somnify Gen 1 earbuds and charging case in ${color.label} with ${color.led}`;
+      productImgEl.classList.remove('is-fading');
+    }, 120);
+  }
+
   function renderConfigurator() {
-    if (!bundleRoot || !finishRoot || !tipRoot) return;
+    if (!bundleRoot || !swatchRoot || !tipRoot) return;
+
+    const activeColor = getSelectedColor();
 
     bundleRoot.innerHTML = BUNDLES.map(
       (b) => `
@@ -73,13 +99,23 @@ export function initStore(showToast) {
     `
     ).join('');
 
-    finishRoot.innerHTML = FINISHES.map(
-      (f) => `
-      <button type="button" class="chip-btn ${f.id === state.finishId ? 'is-selected' : ''}" data-finish="${f.id}">
-        ${f.label}
-      </button>
+    swatchRoot.innerHTML = COLORS.map(
+      (c) => `
+      <button
+        type="button"
+        class="color-swatch ${c.id === state.colorId ? 'is-selected' : ''}"
+        data-color="${c.id}"
+        title="${c.label}"
+        aria-label="${c.label}"
+        aria-pressed="${c.id === state.colorId ? 'true' : 'false'}"
+        style="background-color: ${c.hex};"
+      ></button>
     `
     ).join('');
+
+    if (colorLabelEl) colorLabelEl.textContent = `Color: ${activeColor.label}`;
+    if (colorHeaderLabelEl) colorHeaderLabelEl.textContent = `${activeColor.label} (${activeColor.led})`;
+    updateProductImage(activeColor);
 
     tipRoot.innerHTML = TIP_SIZES.map(
       (t) => `
@@ -97,12 +133,12 @@ export function initStore(showToast) {
     if (savingsEl) savingsEl.textContent = `Batch 01 Early Bird — Save $${saved}`;
   }
 
-  function addItemToCart({ bundleId, finishId, tipId, qty }) {
+  function addItemToCart({ bundleId, colorId, tipId, qty }) {
     const bundle = BUNDLES.find((b) => b.id === bundleId) || BUNDLES[0];
-    const finish = FINISHES.find((f) => f.id === finishId) || FINISHES[0];
+    const color = COLORS.find((c) => c.id === colorId) || COLORS[0];
     const tip = TIP_SIZES.find((t) => t.id === tipId) || TIP_SIZES[0];
 
-    const key = `${bundle.id}|${finish.id}|${tip.id}`;
+    const key = `${bundle.id}|${color.id}|${tip.id}`;
     const existing = state.cart.find((item) => item.key === key);
     if (existing) {
       existing.qty += qty;
@@ -110,7 +146,7 @@ export function initStore(showToast) {
       state.cart.push({
         key,
         name: bundle.name,
-        finish: finish.label,
+        color: color.label,
         tip: tip.label,
         price: bundle.price,
         qty,
@@ -120,7 +156,7 @@ export function initStore(showToast) {
     saveCart();
     renderCart();
     openDrawer();
-    if (showToast) showToast(`Added ${bundle.name} to pre-order bag`);
+    if (showToast) showToast(`Added ${bundle.name} (${color.label}) to bag`);
   }
 
   function renderCart() {
@@ -133,7 +169,7 @@ export function initStore(showToast) {
     if (state.receipt) {
       drawerBody.innerHTML = `
         <div class="order-receipt">
-          <div class="eyebrow eyebrow--accent" style="margin-bottom:0.75rem;">Reservation Confirmed</div>
+          <div class="insights-section-label" style="margin-bottom:0.6rem;">Reservation Confirmed</div>
           <h3 class="display-md" style="margin-bottom:0.5rem;">Batch 01 Reserved</h3>
           <p style="font-size:0.9rem;color:var(--ink-secondary);margin:0 0 1rem;">
             Confirmation <strong>#${state.receipt.orderId}</strong> sent to <strong>${state.receipt.email}</strong>.
@@ -141,8 +177,8 @@ export function initStore(showToast) {
           <div class="mono-num" style="font-size:0.82rem;border-top:1px solid var(--border-hairline);padding-top:0.85rem;">
             <div>Recipient: ${state.receipt.name}</div>
             <div>Items Reserved: ${state.receipt.itemCount}</div>
+            <div>Finishes: ${state.receipt.colors}</div>
             <div>Reserved Total: $${state.receipt.total} (Free Express Shipping)</div>
-            <div>Est. Dispatch: Batch 01 — Q1 Window</div>
           </div>
         </div>
       `;
@@ -178,7 +214,7 @@ export function initStore(showToast) {
           <div class="cart-item-top">
             <div>
               <strong>${item.name}</strong>
-              <div class="cart-item-meta">${item.finish}</div>
+              <div class="cart-item-meta">Color: ${item.color}</div>
               <div class="cart-item-meta">${item.tip}</div>
             </div>
             <strong class="mono-num">$${item.price * item.qty}</strong>
@@ -240,7 +276,6 @@ export function initStore(showToast) {
     drawer?.setAttribute('aria-hidden', 'true');
   }
 
-  // Event Listeners
   bundleRoot?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-bundle]');
     if (!btn) return;
@@ -248,10 +283,10 @@ export function initStore(showToast) {
     renderConfigurator();
   });
 
-  finishRoot?.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-finish]');
+  swatchRoot?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-color]');
     if (!btn) return;
-    state.finishId = btn.dataset.finish;
+    state.colorId = btn.dataset.color;
     renderConfigurator();
   });
 
@@ -275,18 +310,9 @@ export function initStore(showToast) {
   addConfigBtn?.addEventListener('click', () => {
     addItemToCart({
       bundleId: state.bundleId,
-      finishId: state.finishId,
+      colorId: state.colorId,
       tipId: state.tipId,
       qty: state.qty,
-    });
-  });
-
-  heroQuickAddBtn?.addEventListener('click', () => {
-    addItemToCart({
-      bundleId: 'core',
-      finishId: 'obsidian-cobalt',
-      tipId: 'fit-kit',
-      qty: 1,
     });
   });
 
@@ -330,6 +356,7 @@ export function initStore(showToast) {
     const form = new FormData(e.target);
     const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
     const itemCount = state.cart.reduce((s, i) => s + i.qty, 0);
+    const colors = [...new Set(state.cart.map((i) => i.color))].join(', ');
     const orderId = 'SMN-' + Math.floor(100000 + Math.random() * 899999);
 
     state.receipt = {
@@ -338,6 +365,7 @@ export function initStore(showToast) {
       email: String(form.get('email') || ''),
       total,
       itemCount,
+      colors,
     };
     state.cart = [];
     state.checkoutOpen = false;

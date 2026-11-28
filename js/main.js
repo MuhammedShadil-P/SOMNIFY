@@ -2,10 +2,10 @@
    SOMNIFY Multi-View Router & Interactive Views
    ========================================================================== */
 
-import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS } from './data.js';
-import { initHeroScroll } from './hero-scroll.js';
-import { initEegLab, initDreamDashboard } from './charts.js';
-import { initStore } from './store.js';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS } from './data.js?v=4';
+import { initHeroScroll } from './hero-scroll.js?v=4';
+import { initEegLab, initDreamDashboard } from './charts.js?v=4';
+import { initStore } from './store.js?v=4';
 
 function createToastController() {
   const toast = document.getElementById('toast');
@@ -184,7 +184,7 @@ function initReviewsView() {
     { id: 'all', label: 'All' },
     { id: 'students', label: 'Students' },
     { id: 'professionals', label: 'Professionals' },
-    { id: 'languages', label: 'Languages' },
+    { id: 'languages', label: 'Language Learners' },
   ];
 
   let activeCat = 'all';
@@ -193,7 +193,7 @@ function initReviewsView() {
     filtersRoot.innerHTML = categories
       .map(
         (c) => `
-      <button type="button" class="filter-btn ${c.id === activeCat ? 'is-active' : ''}" data-cat="${c.id}">
+      <button type="button" class="filter-btn ${c.id === activeCat ? 'is-active' : ''}" data-cat="${c.id}" aria-pressed="${c.id === activeCat ? 'true' : 'false'}">
         ${c.label}
       </button>
     `
@@ -201,21 +201,40 @@ function initReviewsView() {
       .join('');
 
     const items = activeCat === 'all' ? REVIEWS : REVIEWS.filter((r) => r.category === activeCat);
-    gridRoot.innerHTML = items
-      .map(
-        (r) => `
-      <article class="review-card">
-        <div class="review-meta">
-          <span>${r.badge}</span>
-          <span>★ ${r.rating}</span>
-        </div>
-        <p class="review-quote">“${r.quote}”</p>
-        <div style="font-weight:600;font-size:0.9rem;">${r.name}</div>
-        <div class="review-metric">${r.metric}</div>
-      </article>
-    `
-      )
-      .join('');
+    gridRoot.classList.add('is-filtering');
+    requestAnimationFrame(() => {
+      gridRoot.innerHTML = items
+        .map(
+          (r) => `
+        <article class="review-card">
+          <div class="review-top">
+            <span class="review-stars" aria-label="${r.rating} out of 5 stars">★★★★★ <strong class="mono-num">${r.rating}</strong></span>
+            <span class="review-color-tag">
+              <span class="review-color-dot" style="background-color: ${r.colorHex};" aria-hidden="true"></span>
+              ${r.colorName}
+            </span>
+          </div>
+
+          <div class="review-author">
+            <strong>${r.name}</strong>
+            <div class="review-badges">
+              <span class="review-role-badge">${r.roleBadge}</span>
+              <span class="review-detail">${r.detail}</span>
+            </div>
+          </div>
+
+          <p class="review-quote">“${r.quote}”</p>
+
+          <div class="review-stat-pill">
+            <span class="review-verified-dot" aria-hidden="true"></span>
+            <span class="mono-num">Dream-Dashboard Verified • ${r.dashboardStat}</span>
+          </div>
+        </article>
+      `
+        )
+        .join('');
+      gridRoot.classList.remove('is-filtering');
+    });
   }
 
   filtersRoot.addEventListener('click', (e) => {

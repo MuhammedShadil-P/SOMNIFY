@@ -2,7 +2,7 @@
    SOMNIFY Interactive Charts — EEG Sleep-Stage Lab & Dream-Dashboard SVG
    ========================================================================== */
 
-import { EEG_STAGES, DASHBOARD_NIGHTS } from './data.js';
+import { EEG_STAGES, DASHBOARD_NIGHTS } from './data.js?v=4';
 
 export function initEegLab() {
   const pillsRoot = document.getElementById('eeg-stage-pills');

@@ -1,8 +1,8 @@
 /* ==========================================================================
-   SOMNIFY Scroll-Driven Hero Sequence — 238 Frames from zipextarct/
+   SOMNIFY Scroll-Driven Hero Sequence — 238 Frames Full-Screen Extended Canvas
    ========================================================================== */
 
-import { HERO_CHAPTERS } from './data.js';
+import { HERO_CHAPTERS } from './data.js?v=4';
 
 const TOTAL_FRAMES = 238;
 const FRAME_PATH = (idx) => {
@@ -15,9 +15,6 @@ export function initHeroScroll() {
   const canvas = document.getElementById('hero-canvas');
   const leftBox = document.getElementById('hero-left-copy');
   const rightBox = document.getElementById('hero-right-copy');
-  const chaptersRoot = document.getElementById('hero-chapters-nav');
-  const scrollHint = document.getElementById('hero-scroll-hint');
-  const progressBar = document.getElementById('hero-progress-fill');
 
   if (!runway || !canvas || !leftBox || !rightBox) return null;
 
@@ -45,7 +42,6 @@ export function initHeroScroll() {
     frames[idx] = img;
   }
 
-  // Priority preload: frame 0 immediately, then stream remaining 238 frames after initial load
   function preloadAllFrames() {
     loadFrame(0);
 
@@ -117,12 +113,13 @@ export function initHeroScroll() {
 
     ctx.clearRect(0, 0, w, h);
 
-    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const imgW = img.naturalWidth;
+    const imgH = img.naturalHeight;
+    const imgRatio = imgW / imgH;
     const stageRatio = w / h;
-    let drawW, drawH, dx, dy;
 
     if (w <= 760) {
-      // Mobile portrait: cover cleanly so earbuds fill viewport edge-to-edge
+      let drawW, drawH, dx, dy;
       if (stageRatio > imgRatio) {
         drawW = w;
         drawH = w / imgRatio;
@@ -134,15 +131,35 @@ export function initHeroScroll() {
         dx = (w - drawW) * 0.5;
         dy = 0;
       }
+      ctx.drawImage(img, dx, dy, drawW, drawH);
     } else {
-      // Desktop: fit full height in center so top-left & top-right plaster space stays clear for text
-      drawH = h;
-      drawW = h * imgRatio;
-      dx = (w - drawW) * 0.5;
-      dy = 0;
+      // Desktop full-screen: keep earbuds normal scale in center, mirror clean outer plaster/marble wings for zero-seam continuity
+      const drawH = h;
+      const drawW = Math.round(h * imgRatio);
+      const dx = Math.round((w - drawW) * 0.5);
+
+      if (dx > 0) {
+        const edgeSrcW = 68;
+        ctx.save();
+        ctx.translate(dx, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, 0, 0, edgeSrcW, imgH, 0, 0, dx + 2, drawH);
+        ctx.restore();
+
+        const rightStart = dx + drawW;
+        const rightWidth = w - rightStart;
+        if (rightWidth > 0) {
+          ctx.save();
+          ctx.translate(rightStart, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(img, imgW - 22, 0, 20, imgH, -rightWidth, 0, rightWidth + 2, drawH);
+          ctx.restore();
+        }
+      }
+
+      ctx.drawImage(img, dx, 0, drawW, drawH);
     }
 
-    ctx.drawImage(img, dx, dy, drawW, drawH);
     lastDrawnIdx = drawIdx;
   }
 
@@ -154,13 +171,6 @@ export function initHeroScroll() {
   }
 
   function updateChapters(progress) {
-    if (progressBar) {
-      progressBar.style.width = `${(progress * 100).toFixed(1)}%`;
-    }
-    if (scrollHint) {
-      scrollHint.classList.toggle('is-hidden', progress > 0.04);
-    }
-
     let nextIdx = HERO_CHAPTERS.findIndex(
       (c) => progress >= c.range[0] && progress < c.range[1]
     );
@@ -170,31 +180,17 @@ export function initHeroScroll() {
     activeChapterIdx = nextIdx;
     const ch = HERO_CHAPTERS[activeChapterIdx];
 
-    leftBox.classList.add('is-updating');
-    rightBox.classList.add('is-updating');
+    leftBox.innerHTML = `
+      <span class="hero-kicker-tag">${ch.left.kicker}</span>
+      <h1 class="hero-feature-title">${ch.left.title}</h1>
+      <p class="hero-feature-sub">${ch.left.subtitle}</p>
+    `;
 
-    requestAnimationFrame(() => {
-      leftBox.innerHTML = `
-        <span class="hero-kicker-tag">${ch.left.kicker}</span>
-        <h1 class="hero-feature-title">${ch.left.title}</h1>
-        <p class="hero-feature-sub">${ch.left.subtitle}</p>
-      `;
-
-      rightBox.innerHTML = `
-        <span class="hero-kicker-tag">${ch.right.kicker}</span>
-        <h2 class="hero-feature-title hero-feature-title--right">${ch.right.title}</h2>
-        <p class="hero-feature-sub">${ch.right.subtitle}</p>
-      `;
-
-      leftBox.classList.remove('is-updating');
-      rightBox.classList.remove('is-updating');
-    });
-
-    if (chaptersRoot) {
-      chaptersRoot.querySelectorAll('[data-chapter-idx]').forEach((btn) => {
-        btn.classList.toggle('is-active', Number(btn.dataset.chapterIdx) === activeChapterIdx);
-      });
-    }
+    rightBox.innerHTML = `
+      <span class="hero-kicker-tag">${ch.right.kicker}</span>
+      <h2 class="hero-feature-title hero-feature-title--right">${ch.right.title}</h2>
+      <p class="hero-feature-sub">${ch.right.subtitle}</p>
+    `;
   }
 
   function tick() {
@@ -209,25 +205,6 @@ export function initHeroScroll() {
     drawFrame(Math.round(currentFloat));
     updateChapters(progress);
     rafId = requestAnimationFrame(tick);
-  }
-
-  if (chaptersRoot) {
-    chaptersRoot.innerHTML = HERO_CHAPTERS.map(
-      (c, i) => `
-      <button type="button" class="chapter-dot ${i === 0 ? 'is-active' : ''}" data-chapter-idx="${i}">
-        <span>${c.id}</span>
-      </button>
-    `
-    ).join('');
-
-    chaptersRoot.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-chapter-idx]');
-      if (!btn) return;
-      const ch = HERO_CHAPTERS[Number(btn.dataset.chapterIdx)];
-      const maxScroll = runway.offsetHeight - window.innerHeight;
-      const targetY = runway.offsetTop + ch.targetProgress * maxScroll;
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
-    });
   }
 
   window.addEventListener('resize', resizeCanvas);

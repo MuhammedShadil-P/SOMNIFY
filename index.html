@@ -14,8 +14,8 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/tokens.css" />
-  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=4" />
+  <link rel="stylesheet" href="./styles/main.css?v=4" />
 </head>
 <body>
 
@@ -60,14 +60,6 @@
             </div>
 
             <div class="hero-bottom-split">
-              <div class="hero-progress-wrap">
-                <div class="hero-chapters-nav" id="hero-chapters-nav" role="group" aria-label="Animation chapters"></div>
-                <div class="hero-progress-track" aria-hidden="true">
-                  <div class="hero-progress-fill" id="hero-progress-fill"></div>
-                </div>
-                <span class="hero-scroll-hint" id="hero-scroll-hint">Scroll to explore ↓</span>
-              </div>
-
               <div class="hero-nav-stack" aria-label="Explore pages">
                 <button type="button" class="btn btn--yellow btn--sm" data-nav="shop">Shop Now</button>
                 <button type="button" class="btn btn--outline btn--sm" data-nav="reviews">Reviews</button>
@@ -174,21 +166,28 @@
       <div class="container">
         <div class="page-topbar">
           <div>
-            <div class="section-kicker">SLEEPER STORIES &amp; RATINGS</div>
-            <h2 class="display-lg">Verified Learner Reviews</h2>
+            <div class="section-kicker">VERIFIED DREAM-DASHBOARD TELEMETRY</div>
+            <h2 class="display-lg">Sleeper Reviews</h2>
           </div>
-          <button type="button" class="btn btn--outline btn--sm" data-nav="home">← Home</button>
+          <button type="button" class="btn btn--outline btn--sm" data-nav="home">← Back to Home</button>
         </div>
 
-        <div class="reviews-summary">
-          <div class="rating-pill">
-            <strong class="mono-num" style="font-size:1.5rem;">4.9 / 5.0</strong>
-            <span style="font-size:0.86rem;color:var(--ink-secondary);">
-              Across 1,240+ nights tracked by Batch Beta learners
-            </span>
+        <div class="reviews-summary-bar">
+          <div class="summary-stat summary-stat--primary">
+            <strong class="mono-num">4.9 / 5.0 ★</strong>
+            <span>1,240+ Verified Sleepers</span>
           </div>
-          <div class="filter-row" id="review-filters"></div>
+          <div class="summary-stat">
+            <strong class="mono-num">91%</strong>
+            <span>Average Morning Recall</span>
+          </div>
+          <div class="summary-stat">
+            <strong class="mono-num">7h 48m</strong>
+            <span>Avg Restorative Sleep</span>
+          </div>
         </div>
+
+        <div class="filter-row" id="review-filters" role="group" aria-label="Filter reviews by learner type"></div>
 
         <div class="reviews-grid" id="reviews-grid"></div>
       </div>
@@ -214,24 +213,30 @@
           <div>
             <div class="product-frame">
               <img
-                src="./assets/case-dark-glow.jpg"
-                alt="Somnify Gen 1 earbuds in open matte-black pebble charging case"
+                id="shop-product-img"
+                src="./assets/colors/midnight-blue.jpg"
+                alt="Somnify Gen 1 earbuds and charging case in Midnight Blue with Blue LED"
               />
             </div>
-            <p style="margin:1rem 0 0;font-size:0.86rem;color:var(--ink-on-dark-muted);">
+
+            <div class="shop-swatch-bar">
+              <div class="shop-swatch-row" id="shop-color-swatches" role="group" aria-label="Select earbud color"></div>
+              <span class="shop-color-label" id="shop-color-label">Color: Midnight Blue</span>
+            </div>
+
+            <p style="margin:0.85rem 0 0;font-size:0.86rem;color:var(--ink-on-dark-muted);">
               Includes 60-night sleep trial, free express shipping, and 2-year hardware warranty.
             </p>
           </div>
 
           <div>
             <div class="config-group">
-              <span class="config-label">Edition</span>
-              <div class="bundle-options" id="bundle-options"></div>
+              <span class="config-label">Finish: <strong id="config-color-value" style="color:var(--ink-on-dark);">Midnight Blue (Blue LED)</strong></span>
             </div>
 
             <div class="config-group">
-              <span class="config-label">Hardware Finish</span>
-              <div class="chip-row" id="finish-options"></div>
+              <span class="config-label">Edition</span>
+              <div class="bundle-options" id="bundle-options"></div>
             </div>
 
             <div class="config-group">
@@ -372,6 +377,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/main.js?v=4"></script>
 </body>
 </html>
