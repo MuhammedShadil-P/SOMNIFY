@@ -14,8 +14,8 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/tokens.css?v=6" />
-  <link rel="stylesheet" href="./styles/main.css?v=6" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=7" />
+  <link rel="stylesheet" href="./styles/main.css?v=7" />
 </head>
 <body class="is-home">
 
@@ -50,26 +50,35 @@
 
   <main>
 
-    <!-- VIEW 1: Scroll-Driven Animated Home Page (No Feature Blocks + Horizontal Buttons) -->
+    <!-- VIEW 1: Clean Single-Screen Home (Parallax, Breathing LED, Cream Ivory Spotlight & Vertical Glass Buttons) -->
     <section class="app-view home-view is-active" data-view="home" aria-label="Home">
-      <div class="hero-scroll-runway" id="hero-scroll-runway">
-        <div class="hero-sticky-stage">
-          <canvas id="hero-canvas" class="hero-canvas" aria-label="Somnify earbuds scroll animation"></canvas>
-          <div class="hero-ambient-glow" aria-hidden="true"></div>
+      <div class="hero-parallax-stage" id="hero-parallax-stage" aria-hidden="true">
+        <div class="hero-bg-layer hero-bg-layer--base"></div>
+        <div class="hero-bg-layer hero-bg-layer--ivory" id="hero-ivory-layer"></div>
+        <div class="hero-ambient-glow"></div>
+      </div>
 
-          <div class="hero-overlay-clean">
-            <div class="home-brand-header">
-              <p class="home-eyebrow">Learn quietly while you sleep</p>
-              <h1 class="display-hero">SOMNIFY</h1>
-            </div>
-
-            <nav class="home-actions-row" aria-label="Home navigation">
-              <button type="button" class="btn btn--yellow btn--hero" data-nav="shop">Shop Now</button>
-              <button type="button" class="btn btn--hero-glass" data-nav="reviews">Reviews</button>
-              <button type="button" class="btn btn--hero-glass" data-nav="how-it-works">How It Works</button>
-            </nav>
-          </div>
+      <div class="container home-shell">
+        <div class="home-brand-header">
+          <p class="home-eyebrow">Learn quietly while you sleep</p>
+          <h1 class="display-hero">SOMNIFY</h1>
         </div>
+
+        <nav class="home-actions-col" aria-label="Home navigation">
+          <button type="button" class="btn btn--yellow btn--hero btn--shop-glow" data-nav="shop">Shop Now</button>
+          <button type="button" class="btn btn--hero-glass" data-nav="reviews">Reviews</button>
+          <button type="button" class="btn btn--hero-glass" data-nav="how-it-works">How It Works</button>
+        </nav>
+
+        <button
+          type="button"
+          class="ivory-lens-pill"
+          id="ivory-lens-toggle"
+          aria-pressed="false"
+          title="Toggle Cream Ivory cursor spotlight"
+        >
+          Ivory Lens: Auto
+        </button>
       </div>
     </section>
 
@@ -283,6 +292,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js?v=6"></script>
+  <script type="module" src="./js/main.js?v=7"></script>
 </body>
 </html>
