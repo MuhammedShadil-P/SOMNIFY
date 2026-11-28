@@ -47,18 +47,34 @@
 
   <main>
 
-    <!-- VIEW 1: Single-Screen Full-Bleed Home Page Only -->
+    <!-- VIEW 1: Scroll-Driven Hero Sequence (238 Frames from zipextarct/) -->
     <section class="app-view home-view is-active" data-view="home" aria-label="Home">
-      <div class="container home-shell">
-        <div class="home-top-corner">
-          <p class="home-eyebrow">Learn quietly while you sleep</p>
-          <h1 class="display-hero">SOMNIFY</h1>
-        </div>
+      <div class="hero-scroll-runway" id="hero-scroll-runway">
+        <div class="hero-sticky-stage">
+          <canvas id="hero-canvas" class="hero-canvas" aria-label="Somnify earbuds scroll animation"></canvas>
 
-        <div class="home-right-stack" aria-label="Home navigation actions">
-          <button type="button" class="btn btn--yellow" data-nav="shop">Shop Now</button>
-          <button type="button" class="btn btn--glass-light" data-nav="reviews">Reviews</button>
-          <button type="button" class="btn btn--glass-light" data-nav="how-it-works">How It Works</button>
+          <div class="hero-overlay-grid">
+            <div class="hero-top-split">
+              <div class="hero-copy-card hero-copy-card--left" id="hero-left-copy" aria-live="polite"></div>
+              <div class="hero-copy-card hero-copy-card--right" id="hero-right-copy" aria-live="polite"></div>
+            </div>
+
+            <div class="hero-bottom-split">
+              <div class="hero-progress-wrap">
+                <div class="hero-chapters-nav" id="hero-chapters-nav" role="group" aria-label="Animation chapters"></div>
+                <div class="hero-progress-track" aria-hidden="true">
+                  <div class="hero-progress-fill" id="hero-progress-fill"></div>
+                </div>
+                <span class="hero-scroll-hint" id="hero-scroll-hint">Scroll to explore ↓</span>
+              </div>
+
+              <div class="hero-nav-stack" aria-label="Explore pages">
+                <button type="button" class="btn btn--yellow btn--sm" data-nav="shop">Shop Now</button>
+                <button type="button" class="btn btn--outline btn--sm" data-nav="reviews">Reviews</button>
+                <button type="button" class="btn btn--outline btn--sm" data-nav="how-it-works">How It Works</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

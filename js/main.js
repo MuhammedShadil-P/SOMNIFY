@@ -3,6 +3,7 @@
    ========================================================================== */
 
 import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS } from './data.js';
+import { initHeroScroll } from './hero-scroll.js';
 import { initEegLab, initDreamDashboard } from './charts.js';
 import { initStore } from './store.js';
 
@@ -18,7 +19,7 @@ function createToastController() {
   };
 }
 
-function initViewRouter() {
+function initViewRouter(onViewChange) {
   const views = document.querySelectorAll('[data-view]');
   const navLinks = document.getElementById('nav-links');
   const menuBtn = document.getElementById('mobile-menu-btn');
@@ -49,6 +50,7 @@ function initViewRouter() {
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (onViewChange) onViewChange(target);
   }
 
   document.addEventListener('click', (e) => {
@@ -228,7 +230,12 @@ function initReviewsView() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const showToast = createToastController();
-  initViewRouter();
+  const heroController = initHeroScroll();
+  initViewRouter((view) => {
+    if (view === 'home' && heroController) {
+      requestAnimationFrame(() => heroController.refresh());
+    }
+  });
   initEegLab();
   initDreamDashboard();
   initSmartAlarmTimeline();

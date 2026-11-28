@@ -254,3 +254,66 @@ export const REVIEWS = [
     metric: '0 sleep disruptions logged across 30 nights',
   },
 ];
+
+export const HERO_CHAPTERS = [
+  {
+    id: '01',
+    range: [0, 0.25],
+    targetProgress: 0.06,
+    left: {
+      kicker: '01 / SOMNIFY GEN 1',
+      title: 'YOUR NOCTURNAL CLASSROOM.',
+      subtitle: 'Learn quietly while you sleep — without sacrificing deep recovery.',
+    },
+    right: {
+      kicker: 'PEBBLE CHARGING DOCK',
+      title: '36-Hour Cobalt Case',
+      subtitle: 'Auto-pairs the instant the lid opens with a calm cobalt status halo.',
+    },
+  },
+  {
+    id: '02',
+    range: [0.25, 0.52],
+    targetProgress: 0.38,
+    left: {
+      kicker: '02 / EMBEDDED EEG',
+      title: 'REAL-TIME SLEEP SENSING.',
+      subtitle: '256 Hz in-ear gold contacts map Light, Deep, and REM stages live.',
+    },
+    right: {
+      kicker: 'RECEPTIVE WINDOWS',
+      title: 'Deep & REM Sync',
+      subtitle: 'Audio fades in at 22–24 dB only during receptive memory windows.',
+    },
+  },
+  {
+    id: '03',
+    range: [0.52, 0.78],
+    targetProgress: 0.65,
+    left: {
+      kicker: '03 / ZERO-GRAVITY FIT',
+      title: 'BUILT FOR SIDE SLEEPERS.',
+      subtitle: 'Body-temperature liquid silicone flexes flush against your pillow.',
+    },
+    right: {
+      kicker: 'ALL-NIGHT ACOUSTICS',
+      title: '4.2 mm Flush Shell',
+      subtitle: 'Featherweight 3.1 g pods engineered for zero ear-canal pressure.',
+    },
+  },
+  {
+    id: '04',
+    range: [0.78, 1.01],
+    targetProgress: 0.94,
+    left: {
+      kicker: '04 / WAKE READY',
+      title: 'SMART ALARM + 5-MIN RECAP.',
+      subtitle: 'Wakes you at a natural cycle boundary with a sharp morning brief.',
+    },
+    right: {
+      kicker: 'DREAM-DASHBOARD',
+      title: 'Overnight Recall Map',
+      subtitle: 'Inspect sleep depth curves and every topic consolidated overnight.',
+    },
+  },
+];
