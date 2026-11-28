@@ -1,11 +1,12 @@
 /* ==========================================================================
-   SOMNIFY Multi-View Router, Pull-Rope Theme & Interactive Views
+   SOMNIFY Multi-View Router, Pull-Rope Theme, Hero Scroll & Tactile Polish
    ========================================================================== */
 
-import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS } from './data.js?v=5';
-import { initPullRope } from './pull-rope.js?v=5';
-import { initEegLab, initDreamDashboard } from './charts.js?v=5';
-import { initStore } from './store.js?v=5';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS } from './data.js?v=6';
+import { initPullRope } from './pull-rope.js?v=6';
+import { initHeroScroll } from './hero-scroll.js?v=6';
+import { initEegLab, initDreamDashboard } from './charts.js?v=6';
+import { initStore } from './store.js?v=6';
 
 function createToastController() {
   const toast = document.getElementById('toast');
@@ -19,7 +20,25 @@ function createToastController() {
   };
 }
 
-function initViewRouter() {
+function initMagneticButtons() {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const buttons = document.querySelectorAll('.home-actions-row .btn');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('pointermove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+      const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+      btn.style.transform = `translate3d(${(dx * 4).toFixed(2)}px, ${(dy * 3.5).toFixed(2)}px, 0)`;
+    });
+
+    btn.addEventListener('pointerleave', () => {
+      btn.style.transform = '';
+    });
+  });
+}
+
+function initViewRouter(onViewChange) {
   const views = document.querySelectorAll('[data-view]');
   const navLinks = document.getElementById('nav-links');
   const menuBtn = document.getElementById('mobile-menu-btn');
@@ -50,6 +69,7 @@ function initViewRouter() {
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (onViewChange) onViewChange(target);
   }
 
   document.addEventListener('click', (e) => {
@@ -251,7 +271,13 @@ document.addEventListener('DOMContentLoaded', () => {
   initPullRope((theme) => {
     showToast(theme === 'black' ? 'Dark mode enabled' : 'Light mode enabled');
   });
-  initViewRouter();
+  const heroController = initHeroScroll();
+  initViewRouter((view) => {
+    if (view === 'home' && heroController) {
+      requestAnimationFrame(() => heroController.refresh());
+    }
+  });
+  initMagneticButtons();
   initEegLab();
   initDreamDashboard();
   initSmartAlarmTimeline();

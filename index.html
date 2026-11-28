@@ -14,8 +14,8 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/tokens.css?v=5" />
-  <link rel="stylesheet" href="./styles/main.css?v=5" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=6" />
+  <link rel="stylesheet" href="./styles/main.css?v=6" />
 </head>
 <body class="is-home">
 
@@ -50,19 +50,26 @@
 
   <main>
 
-    <!-- VIEW 1: Clean Single-Screen Home Page (Background + Title + Pull-Rope + Responsive Vertical Buttons) -->
+    <!-- VIEW 1: Scroll-Driven Animated Home Page (No Feature Blocks + Horizontal Buttons) -->
     <section class="app-view home-view is-active" data-view="home" aria-label="Home">
-      <div class="container home-shell">
-        <div class="home-brand-header">
-          <p class="home-eyebrow">Learn quietly while you sleep</p>
-          <h1 class="display-hero">SOMNIFY</h1>
-        </div>
+      <div class="hero-scroll-runway" id="hero-scroll-runway">
+        <div class="hero-sticky-stage">
+          <canvas id="hero-canvas" class="hero-canvas" aria-label="Somnify earbuds scroll animation"></canvas>
+          <div class="hero-ambient-glow" aria-hidden="true"></div>
 
-        <nav class="home-actions-col" aria-label="Home navigation">
-          <button type="button" class="btn btn--yellow btn--hero" data-nav="shop">Shop Now</button>
-          <button type="button" class="btn btn--hero-glass" data-nav="reviews">Reviews</button>
-          <button type="button" class="btn btn--hero-glass" data-nav="how-it-works">How It Works</button>
-        </nav>
+          <div class="hero-overlay-clean">
+            <div class="home-brand-header">
+              <p class="home-eyebrow">Learn quietly while you sleep</p>
+              <h1 class="display-hero">SOMNIFY</h1>
+            </div>
+
+            <nav class="home-actions-row" aria-label="Home navigation">
+              <button type="button" class="btn btn--yellow btn--hero" data-nav="shop">Shop Now</button>
+              <button type="button" class="btn btn--hero-glass" data-nav="reviews">Reviews</button>
+              <button type="button" class="btn btn--hero-glass" data-nav="how-it-works">How It Works</button>
+            </nav>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -276,6 +283,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js?v=5"></script>
+  <script type="module" src="./js/main.js?v=6"></script>
 </body>
 </html>

@@ -1,8 +1,6 @@
 /* ==========================================================================
-   SOMNIFY Scroll-Driven Hero Sequence — 238 Frames Full-Screen Extended Canvas
+   SOMNIFY Scroll-Driven Hero Sequence — 238 Frames + Subtle Cursor Parallax
    ========================================================================== */
-
-import { HERO_CHAPTERS } from './data.js?v=4';
 
 const TOTAL_FRAMES = 238;
 const FRAME_PATH = (idx) => {
@@ -13,10 +11,8 @@ const FRAME_PATH = (idx) => {
 export function initHeroScroll() {
   const runway = document.getElementById('hero-scroll-runway');
   const canvas = document.getElementById('hero-canvas');
-  const leftBox = document.getElementById('hero-left-copy');
-  const rightBox = document.getElementById('hero-right-copy');
 
-  if (!runway || !canvas || !leftBox || !rightBox) return null;
+  if (!runway || !canvas) return null;
 
   const ctx = canvas.getContext('2d');
   const frames = new Array(TOTAL_FRAMES);
@@ -25,8 +21,23 @@ export function initHeroScroll() {
   let currentFloat = 0;
   let targetFloat = 0;
   let lastDrawnIdx = -1;
-  let activeChapterIdx = -1;
   let rafId = null;
+
+  // Smooth desktop cursor parallax state
+  let targetPx = 0;
+  let targetPy = 0;
+  let curPx = 0;
+  let curPy = 0;
+  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (isDesktopPointer) {
+    window.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      targetPx = -nx * 6;
+      targetPy = -ny * 5;
+    });
+  }
 
   function loadFrame(idx) {
     if (frames[idx]) return;
@@ -118,7 +129,7 @@ export function initHeroScroll() {
     const imgRatio = imgW / imgH;
     const stageRatio = w / h;
 
-    if (w <= 760) {
+    if (w <= 767) {
       let drawW, drawH, dx, dy;
       if (stageRatio > imgRatio) {
         drawW = w;
@@ -133,7 +144,7 @@ export function initHeroScroll() {
       }
       ctx.drawImage(img, dx, dy, drawW, drawH);
     } else {
-      // Desktop full-screen: keep earbuds normal scale in center, mirror clean outer plaster/marble wings for zero-seam continuity
+      // Desktop full-screen: keep earbuds normal scale in center, mirror clean outer plaster/marble wings seamlessly
       const drawH = h;
       const drawW = Math.round(h * imgRatio);
       const dx = Math.round((w - drawW) * 0.5);
@@ -170,29 +181,6 @@ export function initHeroScroll() {
     return Math.max(0, Math.min(1, -rect.top / maxScroll));
   }
 
-  function updateChapters(progress) {
-    let nextIdx = HERO_CHAPTERS.findIndex(
-      (c) => progress >= c.range[0] && progress < c.range[1]
-    );
-    if (nextIdx === -1) nextIdx = HERO_CHAPTERS.length - 1;
-    if (nextIdx === activeChapterIdx) return;
-
-    activeChapterIdx = nextIdx;
-    const ch = HERO_CHAPTERS[activeChapterIdx];
-
-    leftBox.innerHTML = `
-      <span class="hero-kicker-tag">${ch.left.kicker}</span>
-      <h1 class="hero-feature-title">${ch.left.title}</h1>
-      <p class="hero-feature-sub">${ch.left.subtitle}</p>
-    `;
-
-    rightBox.innerHTML = `
-      <span class="hero-kicker-tag">${ch.right.kicker}</span>
-      <h2 class="hero-feature-title hero-feature-title--right">${ch.right.title}</h2>
-      <p class="hero-feature-sub">${ch.right.subtitle}</p>
-    `;
-  }
-
   function tick() {
     const progress = getScrollProgress();
     targetFloat = progress * (TOTAL_FRAMES - 1);
@@ -202,21 +190,25 @@ export function initHeroScroll() {
       currentFloat = targetFloat;
     }
 
+    if (isDesktopPointer) {
+      curPx += (targetPx - curPx) * 0.08;
+      curPy += (targetPy - curPy) * 0.08;
+      canvas.style.transform = `translate3d(${curPx.toFixed(2)}px, ${curPy.toFixed(2)}px, 0) scale(1.03)`;
+    }
+
     drawFrame(Math.round(currentFloat));
-    updateChapters(progress);
     rafId = requestAnimationFrame(tick);
   }
 
   window.addEventListener('resize', resizeCanvas);
   preloadAllFrames();
   resizeCanvas();
-  updateChapters(0);
   rafId = requestAnimationFrame(tick);
 
   return {
     refresh: () => {
       resizeCanvas();
-      updateChapters(getScrollProgress());
+      drawFrame(Math.round(currentFloat), true);
     },
     destroy: () => {
       if (rafId) cancelAnimationFrame(rafId);
