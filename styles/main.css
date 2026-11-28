@@ -330,9 +330,10 @@ body.is-home .mobile-menu-btn {
   width: 100%;
   min-height: calc(100dvh - 68px - clamp(2.5rem, 6vh, 4.5rem));
   display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 1.5rem;
 }
 
 .home-top-corner {
@@ -351,6 +352,21 @@ body.is-home .mobile-menu-btn {
   font-size: 0.92rem;
   font-weight: 500;
   color: rgba(250, 247, 242, 0.85);
+}
+
+.home-right-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  align-self: center;
+  gap: 0.75rem;
+  min-width: 168px;
+}
+
+.home-right-stack .btn {
+  width: 100%;
+  justify-content: center;
 }
 
 /* ==========================================================================
@@ -1216,6 +1232,17 @@ body.is-home .mobile-menu-btn {
 
   .home-view.is-active {
     background-position: center 46%;
+  }
+
+  .home-shell {
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .home-right-stack {
+    align-self: flex-end;
+    min-width: 152px;
+    gap: 0.6rem;
   }
 
   .eeg-lane {
