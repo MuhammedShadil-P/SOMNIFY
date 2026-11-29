@@ -2,7 +2,7 @@
    SOMNIFY Interactive Charts — Simulated Sleep Dashboard Demo & Dream-Dashboard
    ========================================================================== */
 
-import { SLEEP_SCENARIOS, DASHBOARD_NIGHTS } from './data.js?v=9';
+import { SLEEP_SCENARIOS, DASHBOARD_NIGHTS } from './data.js?v=10';
 
 export function initSimulatedSleepDemo() {
   const root = document.getElementById('sleep-demo-root');

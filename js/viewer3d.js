@@ -1,11 +1,110 @@
 /* ==========================================================================
-   SOMNIFY Interactive 360° 3D Hardware Viewer (Procedural Three.js PBR)
-   - Rotatable pebble charging case with glowing LED seam
-   - Clickable lid animation + earbud lift & 360° inspection
-   - Live sync with all 8 finishes & matching LED accent colors
+   SOMNIFY Interactive 360° 3D Hardware Viewer
+   Matched closely to the studio renders in website/colour/:
+   - Plump ovoid pebble charging case with recessed horizontal LED seam & center notch
+   - Sculpted side-sleeper earbuds: beveled squircle faceplate, glowing LED bezel ring,
+     tapered acoustic housing, and color-matched matte silicone mushroom ear tips
+   - Brushed / Pebbled / Satin procedural surface bump maps + dark slate stone plinth
    ========================================================================== */
 
 import * as THREE from './vendor/three.module.min.js';
+
+function createFinishMaps() {
+  // 1. Horizontal brushed metallic grain (Midnight Blue, Brushed Bronze, Titanium Silver)
+  const brushedCanvas = document.createElement('canvas');
+  brushedCanvas.width = 256;
+  brushedCanvas.height = 256;
+  const bCtx = brushedCanvas.getContext('2d');
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y++) {
+    const v = 112 + Math.floor(Math.random() * 34);
+    bCtx.fillStyle = `rgb(${v},${v},${v})`;
+    bCtx.fillRect(0, y, 256, 1);
+  }
+  const brushedMap = new THREE.CanvasTexture(brushedCanvas);
+  brushedMap.wrapS = THREE.RepeatWrapping;
+  brushedMap.wrapT = THREE.RepeatWrapping;
+  brushedMap.repeat.set(2, 2);
+
+  // 2. Fine pebbled matte leather/stone grain (Cream Ivory, Olive Moss)
+  const pebbleCanvas = document.createElement('canvas');
+  pebbleCanvas.width = 256;
+  pebbleCanvas.height = 256;
+  const pCtx = pebbleCanvas.getContext('2d');
+  const pImg = pCtx.createImageData(256, 256);
+  for (let i = 0; i < pImg.data.length; i += 4) {
+    const val = 105 + Math.floor(Math.random() * 48);
+    pImg.data[i] = val;
+    pImg.data[i + 1] = val;
+    pImg.data[i + 2] = val;
+    pImg.data[i + 3] = 255;
+  }
+  pCtx.putImageData(pImg, 0, 0);
+  const pebbledMap = new THREE.CanvasTexture(pebbleCanvas);
+  pebbledMap.wrapS = THREE.RepeatWrapping;
+  pebbledMap.wrapT = THREE.RepeatWrapping;
+  pebbledMap.repeat.set(3, 3);
+
+  // 3. Soft velvety micro satin (Forest Emerald, Terracotta Copper, Crimson Burgundy)
+  const satinCanvas = document.createElement('canvas');
+  satinCanvas.width = 128;
+  satinCanvas.height = 128;
+  const sCtx = satinCanvas.getContext('2d');
+  const sImg = sCtx.createImageData(128, 128);
+  for (let i = 0; i < sImg.data.length; i += 4) {
+    const val = 120 + Math.floor(Math.random() * 16);
+    sImg.data[i] = val;
+    sImg.data[i + 1] = val;
+    sImg.data[i + 2] = val;
+    sImg.data[i + 3] = 255;
+  }
+  sCtx.putImageData(sImg, 0, 0);
+  const satinMap = new THREE.CanvasTexture(satinCanvas);
+  satinMap.wrapS = THREE.RepeatWrapping;
+  satinMap.wrapT = THREE.RepeatWrapping;
+  satinMap.repeat.set(2, 2);
+
+  // 4. Slate basalt plinth bump texture
+  const slateCanvas = document.createElement('canvas');
+  slateCanvas.width = 256;
+  slateCanvas.height = 256;
+  const stCtx = slateCanvas.getContext('2d');
+  stCtx.fillStyle = '#555555';
+  stCtx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 650; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const w = 10 + Math.random() * 48;
+    const h = 4 + Math.random() * 18;
+    const g = 58 + Math.floor(Math.random() * 75);
+    stCtx.fillStyle = `rgba(${g},${g},${g},0.45)`;
+    stCtx.fillRect(x, y, w, h);
+  }
+  const slateMap = new THREE.CanvasTexture(slateCanvas);
+  slateMap.wrapS = THREE.RepeatWrapping;
+  slateMap.wrapT = THREE.RepeatWrapping;
+  slateMap.repeat.set(2, 2);
+
+  return { brushed: brushedMap, pebbled: pebbledMap, satin: satinMap, slate: slateMap };
+}
+
+function createRoundedOvalShape(w, h, r) {
+  const shape = new THREE.Shape();
+  const hw = w / 2;
+  const hh = h / 2;
+  const cr = Math.min(r, hw * 0.9, hh * 0.9);
+  shape.moveTo(-hw + cr, -hh);
+  shape.lineTo(hw - cr, -hh);
+  shape.quadraticCurveTo(hw, -hh, hw, -hh + cr);
+  shape.lineTo(hw, hh - cr);
+  shape.quadraticCurveTo(hw, hh, hw - cr, hh);
+  shape.lineTo(-hw + cr, hh);
+  shape.quadraticCurveTo(-hw, hh, -hw, hh - cr);
+  shape.lineTo(-hw, -hh + cr);
+  shape.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+  return shape;
+}
 
 export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
   if (!containerEl) return null;
@@ -25,7 +124,7 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.18;
   renderer.domElement.className = 'viewer3d-canvas';
   containerEl.innerHTML = '';
   containerEl.appendChild(renderer.domElement);
@@ -36,216 +135,299 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
   const height = Math.max(containerEl.clientHeight || 440, 280);
   renderer.setSize(width, height, false);
 
-  const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-  camera.position.set(0, 0.85, 4.7);
+  const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
+  camera.position.set(0, 0.72, 5.4);
   camera.lookAt(0, 0, 0);
 
-  // Studio 3-point + rim lighting for brushed/matte hardware shading
-  const ambientLight = new THREE.AmbientLight(0xdce6f5, 0.95);
+  // Dramatic studio lighting echoing website/colour/ dark slate photography
+  const ambientLight = new THREE.AmbientLight(0xdce6f5, 0.92);
   scene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.15);
-  keyLight.position.set(3.2, 4.4, 3.8);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.35);
+  keyLight.position.set(2.4, 4.6, 3.8);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xb8cfff, 0.9);
-  fillLight.position.set(-3.5, 1.4, 2.2);
+  const fillLight = new THREE.DirectionalLight(0xb5cbff, 0.95);
+  fillLight.position.set(-3.6, 1.8, 2.6);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight(0x88b4ff, 1.35);
-  rimLight.position.set(0.2, 2.6, -4.2);
+  const rimLight = new THREE.DirectionalLight(0x9fc2ff, 1.45);
+  rimLight.position.set(0, 2.4, -4.4);
   scene.add(rimLight);
 
   const ledPointLight = new THREE.PointLight(
-    new THREE.Color(initialColor?.ledHex || '#3B82F6'),
-    1.1,
-    3.6
+    new THREE.Color(initialColor?.ledHex || '#2D6BFF'),
+    1.55,
+    4.6
   );
-  ledPointLight.position.set(0, 0.28, 1.1);
+  ledPointLight.position.set(0, 0.16, 1.35);
   scene.add(ledPointLight);
 
-  // Materials synced dynamically to selected colorway
+  const maps = createFinishMaps();
+
+  function getBumpForFinish(finish) {
+    if (finish === 'brushed') return { map: maps.brushed, scale: 0.011 };
+    if (finish === 'pebbled') return { map: maps.pebbled, scale: 0.016 };
+    return { map: maps.satin, scale: 0.007 };
+  }
+
+  const initBump = getBumpForFinish(initialColor?.finish);
+
+  // Synced hardware PBR materials
   const bodyMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(initialColor?.hex || '#1B2A4A'),
-    metalness: initialColor?.metalness ?? 0.42,
+    color: new THREE.Color(initialColor?.hex || '#1D324E'),
+    metalness: initialColor?.metalness ?? 0.48,
     roughness: initialColor?.roughness ?? 0.34,
+    bumpMap: initBump.map,
+    bumpScale: initBump.scale,
+  });
+
+  const siliconeTipMaterial = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(initialColor?.tipHex || '#556272'),
+    metalness: 0.04,
+    roughness: 0.78,
+    bumpMap: maps.satin,
+    bumpScale: 0.004,
+    side: THREE.DoubleSide,
+  });
+
+  const boreDarkMaterial = new THREE.MeshStandardMaterial({
+    color: 0x0c0e13,
+    metalness: 0.08,
+    roughness: 0.85,
   });
 
   const interiorMaterial = new THREE.MeshStandardMaterial({
-    color: 0x10131a,
-    metalness: 0.12,
-    roughness: 0.72,
-  });
-
-  const siliconeMaterial = new THREE.MeshStandardMaterial({
-    color: 0x1f2430,
-    metalness: 0.04,
-    roughness: 0.82,
-  });
-
-  const goldContactMaterial = new THREE.MeshStandardMaterial({
-    color: 0xe6be5c,
-    metalness: 0.92,
-    roughness: 0.18,
+    color: 0x11151d,
+    metalness: 0.15,
+    roughness: 0.68,
   });
 
   const ledMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(initialColor?.ledHex || '#3B82F6'),
-    emissive: new THREE.Color(initialColor?.ledHex || '#3B82F6'),
-    emissiveIntensity: 1.85,
-    metalness: 0.1,
-    roughness: 0.2,
+    color: new THREE.Color(initialColor?.ledHex || '#2D6BFF'),
+    emissive: new THREE.Color(initialColor?.ledHex || '#2D6BFF'),
+    emissiveIntensity: 2.15,
+    metalness: 0.08,
+    roughness: 0.18,
   });
 
-  // Rotatable root assembly (full 360 horizontal + vertical drag)
+  const ledCoreMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: new THREE.Color(initialColor?.ledHex || '#2D6BFF'),
+    emissiveIntensity: 3.1,
+    roughness: 0.1,
+  });
+
+  const slateMaterial = new THREE.MeshStandardMaterial({
+    color: 0x191d24,
+    metalness: 0.14,
+    roughness: 0.88,
+    bumpMap: maps.slate,
+    bumpScale: 0.045,
+  });
+
+  // Root 360 orbit assembly
   const rootGroup = new THREE.Group();
-  rootGroup.rotation.set(0.22, -0.45, 0);
+  rootGroup.rotation.set(0.14, 0, 0);
   scene.add(rootGroup);
 
-  // Soft floor halo disc beneath charging pebble
-  const shadowDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(1.5, 48),
-    new THREE.MeshBasicMaterial({
-      color: 0x05070c,
-      transparent: true,
-      opacity: 0.42,
-    })
+  // Sculpted Dark Basalt Slate Stone Plinth beneath case & flanking earbuds
+  const slatePlinth = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.05, 2.18, 0.14, 7),
+    slateMaterial
   );
-  shadowDisc.rotation.x = -Math.PI / 2;
-  shadowDisc.position.y = -0.82;
-  rootGroup.add(shadowDisc);
+  slatePlinth.scale.set(1.12, 1, 0.78);
+  slatePlinth.position.set(0, -0.58, 0.08);
+  rootGroup.add(slatePlinth);
 
   // ------------------------------------------------------------------
-  // 1. Lower Pebble Charging Case Body
+  // 1. Plump Pebble Charging Case (Matches website/colour proportions)
   // ------------------------------------------------------------------
   const caseAssembly = new THREE.Group();
+  caseAssembly.position.set(0, 0.04, -0.08);
   rootGroup.add(caseAssembly);
 
-  // Lower half-pebble shell using hemisphere SphereGeometry scaled into pebble proportions
-  const lowerShellGeo = new THREE.SphereGeometry(1, 56, 32, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5);
+  // Lower plump ovoid shell
+  const lowerShellGeo = new THREE.SphereGeometry(0.78, 60, 36, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5);
   const lowerShell = new THREE.Mesh(lowerShellGeo, bodyMaterial);
-  lowerShell.scale.set(1.24, 0.56, 0.92);
+  lowerShell.scale.set(1.26, 0.82, 0.92);
+  lowerShell.position.y = -0.014;
   caseAssembly.add(lowerShell);
 
-  // Interior dark matte deck plate
-  const deckGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.06, 56);
-  const deck = new THREE.Mesh(deckGeo, interiorMaterial);
-  deck.scale.set(1.31, 1, 0.98);
-  deck.position.y = -0.02;
+  // Interior dark matte deck tray & charging cradles
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.71, 0.71, 0.05, 56), interiorMaterial);
+  deck.scale.set(1.29, 1, 0.94);
+  deck.position.y = -0.024;
   caseAssembly.add(deck);
 
-  // Recessed charging wells for left & right earbuds
-  [-0.44, 0.44].forEach((xOffset) => {
-    const pocket = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.08, 32), siliconeMaterial);
-    pocket.scale.set(1.05, 1, 1.25);
-    pocket.position.set(xOffset, -0.005, 0.04);
-    caseAssembly.add(pocket);
-
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.04, 16), goldContactMaterial);
-    pin.position.set(xOffset, 0.025, 0.14);
-    caseAssembly.add(pin);
+  [-0.36, 0.36].forEach((xPos) => {
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.06, 32), boreDarkMaterial);
+    well.scale.set(1.05, 1, 1.24);
+    well.position.set(xPos, -0.015, 0.04);
+    caseAssembly.add(well);
   });
 
-  // Glowing LED parting seam ring wrapping pebble equator
-  const ledSeamGeo = new THREE.TorusGeometry(0.995, 0.022, 16, 72);
-  const ledSeam = new THREE.Mesh(ledSeamGeo, ledMaterial);
+  // Recessed equator seam LED ring
+  const ledSeam = new THREE.Mesh(new THREE.TorusGeometry(0.768, 0.016, 16, 84), ledMaterial);
   ledSeam.rotation.x = Math.PI / 2;
-  ledSeam.scale.set(1.24, 0.92, 1);
-  ledSeam.position.y = 0.004;
+  ledSeam.scale.set(1.26, 0.92, 1);
+  ledSeam.position.y = 0.002;
   caseAssembly.add(ledSeam);
 
-  // Rear metal hinge bar
-  const hingeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.62, 20), goldContactMaterial);
-  hingeMesh.rotation.z = Math.PI / 2;
-  hingeMesh.position.set(0, 0.02, -0.84);
-  caseAssembly.add(hingeMesh);
+  // Signature front center luminous lip notch seen in all 8 renders
+  const frontNotch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.022, 0.036), ledCoreMaterial);
+  frontNotch.position.set(0, 0.003, 0.71);
+  caseAssembly.add(frontNotch);
 
-  // ------------------------------------------------------------------
-  // 2. Hinged Upper Pebble Lid
-  // ------------------------------------------------------------------
+  // Hinged plump upper lid
   const lidPivot = new THREE.Group();
-  lidPivot.position.set(0, 0.015, -0.86);
+  lidPivot.position.set(0, 0.01, -0.71);
   caseAssembly.add(lidPivot);
 
-  const upperShellGeo = new THREE.SphereGeometry(1, 56, 32, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  const upperShellGeo = new THREE.SphereGeometry(0.78, 60, 36, 0, Math.PI * 2, 0, Math.PI * 0.5);
   const upperShell = new THREE.Mesh(upperShellGeo, bodyMaterial);
-  upperShell.scale.set(1.24, 0.48, 0.92);
-  upperShell.position.set(0, -0.01, 0.86);
+  upperShell.scale.set(1.26, 0.76, 0.92);
+  upperShell.position.set(0, -0.002, 0.71);
   lidPivot.add(upperShell);
 
-  const upperLinerGeo = new THREE.CylinderGeometry(0.88, 0.88, 0.03, 52);
-  const upperLiner = new THREE.Mesh(upperLinerGeo, interiorMaterial);
-  upperLiner.scale.set(1.31, 1, 0.97);
-  upperLiner.position.set(0, -0.005, 0.86);
+  const upperLiner = new THREE.Mesh(new THREE.CylinderGeometry(0.70, 0.70, 0.025, 52), interiorMaterial);
+  upperLiner.scale.set(1.28, 1, 0.93);
+  upperLiner.position.set(0, 0.002, 0.71);
   lidPivot.add(upperLiner);
 
   // ------------------------------------------------------------------
-  // 3. Two Flush Ergonomic Side-Sleeper SOMNIFY Earbuds
+  // 2. Sculpted SOMNIFY Earbud ("Airpod") Matching website/colour/ Photos
+  //    - Pillowed flat squircle-oval outer faceplate
+  //    - Continuous glowing LED perimeter halo groove
+  //    - Contoured conical acoustic body tapering to angled ear nozzle
+  //    - Soft color-matched mushroom silicone dome tip + dark sound bore
   // ------------------------------------------------------------------
-  function buildEarbud(sideSign) {
+  function buildSomnifyEarbud(sideSign) {
     const bud = new THREE.Group();
 
-    // Flush 4.2 mm outer shell
-    const capGeo = new THREE.SphereGeometry(0.24, 36, 24);
-    const cap = new THREE.Mesh(capGeo, bodyMaterial);
-    cap.scale.set(1.08, 0.56, 1.32);
-    bud.add(cap);
+    // A) Pillowed squircle-oval outer faceplate cap
+    const faceShape = createRoundedOvalShape(0.32, 0.42, 0.13);
+    const faceGeo = new THREE.ExtrudeGeometry(faceShape, {
+      depth: 0.052,
+      bevelEnabled: true,
+      bevelSegments: 8,
+      steps: 1,
+      bevelSize: 0.034,
+      bevelThickness: 0.032,
+    });
+    faceGeo.center();
+    const faceCap = new THREE.Mesh(faceGeo, bodyMaterial);
+    // Align faceplate slightly tilted in local space (outer side faces -X/+X depending on bud side)
+    faceCap.rotation.y = Math.PI / 2;
+    faceCap.position.set(sideSign * 0.095, 0.04, 0);
+    bud.add(faceCap);
 
-    // Subtle LED ring accent on earbud face
-    const budLedGeo = new THREE.TorusGeometry(0.155, 0.014, 14, 42);
-    const budLed = new THREE.Mesh(budLedGeo, ledMaterial);
-    budLed.rotation.x = Math.PI / 2;
-    budLed.scale.set(1.02, 1.24, 1);
-    budLed.position.y = 0.088;
-    bud.add(budLed);
+    // B) Glowing LED perimeter ring hugging the bezel seam behind faceplate
+    const ledLoopPts = faceShape.getSpacedPoints(56).map((p) => new THREE.Vector3(0, p.y * 1.12, p.x * 1.12));
+    const ledCurve = new THREE.CatmullRomCurve3(ledLoopPts, true);
+    const ledTubeGeo = new THREE.TubeGeometry(ledCurve, 64, 0.013, 12, true);
+    const ledHalo = new THREE.Mesh(ledTubeGeo, ledMaterial);
+    ledHalo.position.set(sideSign * 0.045, 0.04, 0);
+    bud.add(ledHalo);
 
-    // Liquid silicone ultra-soft ear cushion collar & nozzle (angled gently)
-    const tipGroup = new THREE.Group();
-    tipGroup.position.set(sideSign * -0.08, -0.08, 0.04);
-    tipGroup.rotation.z = sideSign * 0.52;
+    // Subtle dark pinhole mic/sensor vent on bottom curve
+    const ventPin = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.02, 12), boreDarkMaterial);
+    ventPin.position.set(sideSign * 0.02, -0.175, 0.02);
+    bud.add(ventPin);
 
-    const eegCollar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.085, 0.085, 0.04, 24),
-      goldContactMaterial
-    );
-    eegCollar.position.y = -0.02;
-    tipGroup.add(eegCollar);
+    // C) Sculpted inner conical-funnel acoustic shell behind LED groove
+    const bodyProfile = [
+      new THREE.Vector2(0.01, -0.11),
+      new THREE.Vector2(0.11, -0.105),
+      new THREE.Vector2(0.185, -0.05),
+      new THREE.Vector2(0.205, 0.02),
+      new THREE.Vector2(0.182, 0.085),
+      new THREE.Vector2(0.11, 0.125),
+      new THREE.Vector2(0.01, 0.13),
+    ];
+    const funnelGeo = new THREE.LatheGeometry(bodyProfile, 40);
+    const funnelMesh = new THREE.Mesh(funnelGeo, bodyMaterial);
+    funnelMesh.material.side = THREE.DoubleSide;
+    funnelMesh.rotation.z = sideSign * (Math.PI / 2);
+    funnelMesh.scale.set(1.22, 1.0, 0.96);
+    funnelMesh.position.set(-sideSign * 0.035, 0.032, 0);
+    bud.add(funnelMesh);
 
-    const tipDome = new THREE.Mesh(
-      new THREE.SphereGeometry(0.14, 28, 20),
-      siliconeMaterial
-    );
-    tipDome.scale.set(0.95, 1.18, 0.95);
-    tipDome.position.y = -0.1;
-    tipGroup.add(tipDome);
+    // D) Angled cylindrical sound stem + soft color-matched mushroom silicone dome tip
+    const nozzleGroup = new THREE.Group();
+    nozzleGroup.position.set(-sideSign * 0.145, -0.052, 0.045);
+    nozzleGroup.rotation.z = sideSign * 1.24;
+    nozzleGroup.rotation.x = 0.18;
 
-    bud.add(tipGroup);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.088, 0.13, 28), bodyMaterial);
+    neck.position.y = 0.03;
+    nozzleGroup.add(neck);
+
+    // Plump solid mushroom silicone flange profile
+    const tipProfile = [
+      new THREE.Vector2(0.068, 0.05),
+      new THREE.Vector2(0.125, 0.052),
+      new THREE.Vector2(0.152, 0.095),
+      new THREE.Vector2(0.146, 0.15),
+      new THREE.Vector2(0.105, 0.192),
+      new THREE.Vector2(0.046, 0.188),
+    ];
+    const tipGeo = new THREE.LatheGeometry(tipProfile, 36);
+    const siliconeTip = new THREE.Mesh(tipGeo, siliconeTipMaterial);
+    nozzleGroup.add(siliconeTip);
+
+    // Inner dark acoustic bore inside the silicone dome
+    const boreOpening = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.034, 0.05, 20), boreDarkMaterial);
+    boreOpening.position.y = 0.165;
+    nozzleGroup.add(boreOpening);
+
+    bud.add(nozzleGroup);
+
     return bud;
   }
 
-  const leftBud = buildEarbud(-1);
-  const rightBud = buildEarbud(1);
-  leftBud.position.set(-0.44, 0.06, 0.04);
-  rightBud.position.set(0.44, 0.06, 0.04);
-  caseAssembly.add(leftBud);
-  caseAssembly.add(rightBud);
+  const leftBud = buildSomnifyEarbud(-1);
+  const rightBud = buildSomnifyEarbud(1);
+
+  // Studio flanking poses matching website/colour/ (earbuds angled gracefully beside case)
+  const restLeftPos = new THREE.Vector3(-1.32, -0.26, 0.28);
+  const restLeftRot = new THREE.Euler(0.14, 0.34, -0.22);
+
+  const restRightPos = new THREE.Vector3(1.32, -0.26, 0.28);
+  const restRightRot = new THREE.Euler(0.14, -0.34, 0.22);
+
+  // Elevated 360° macro inspection poses above open case
+  const inspectLeftPos = new THREE.Vector3(-0.62, 0.44, 0.32);
+  const inspectLeftRot = new THREE.Euler(0.26, 0.55, -0.12);
+
+  const inspectRightPos = new THREE.Vector3(0.62, 0.44, 0.32);
+  const inspectRightRot = new THREE.Euler(0.26, -0.55, 0.12);
+
+  leftBud.position.copy(restLeftPos);
+  leftBud.rotation.copy(restLeftRot);
+  rightBud.position.copy(restRightPos);
+  rightBud.rotation.copy(restRightRot);
+
+  rootGroup.add(leftBud);
+  rootGroup.add(rightBud);
 
   // Interactive animation & pointer orbit state
   let isOpen = Boolean(options.startOpen);
   let inspectMode = false;
 
-  let targetRotX = 0.24;
-  let targetRotY = -0.42;
+  let targetRotX = 0.14;
+  let targetRotY = 0;
   let currentRotX = targetRotX;
   let currentRotY = targetRotY;
 
-  let targetZoom = 4.65;
+  let targetZoom = 5.35;
   let currentZoom = targetZoom;
 
   let lidProgress = isOpen ? 1 : 0;
   let targetLidProgress = lidProgress;
-  let budLiftProgress = isOpen ? 1 : 0;
-  let targetBudLift = budLiftProgress;
+
+  let budFloatProgress = isOpen ? 1 : 0;
+  let targetBudFloat = budFloatProgress;
 
   let isDragging = false;
   let pointerDownX = 0;
@@ -265,28 +447,36 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
     isOpen = Boolean(nextOpen);
     inspectMode = isOpen ? Boolean(nextInspect) : false;
     targetLidProgress = isOpen ? 1 : 0;
-    targetBudLift = isOpen ? (inspectMode ? 1.45 : 1) : 0;
-    targetZoom = inspectMode ? 3.95 : 4.65;
-    if (isOpen && currentRotX < 0.28) {
-      targetRotX = 0.36;
+    targetBudFloat = isOpen ? 1 : 0;
+    targetZoom = inspectMode ? 4.35 : 5.35;
+    if (isOpen && currentRotX < 0.22) {
+      targetRotX = 0.28;
     }
     notifyStateChange();
   }
 
   function setColor(colorObj) {
     if (!colorObj) return;
+    const bumpCfg = getBumpForFinish(colorObj.finish);
+
     bodyMaterial.color.set(colorObj.hex);
-    bodyMaterial.metalness = colorObj.metalness ?? 0.42;
-    bodyMaterial.roughness = colorObj.roughness ?? 0.34;
-    ledMaterial.color.set(colorObj.ledHex || '#3B82F6');
-    ledMaterial.emissive.set(colorObj.ledHex || '#3B82F6');
-    ledPointLight.color.set(colorObj.ledHex || '#3B82F6');
+    bodyMaterial.metalness = colorObj.metalness ?? 0.45;
+    bodyMaterial.roughness = colorObj.roughness ?? 0.36;
+    bodyMaterial.bumpMap = bumpCfg.map;
+    bodyMaterial.bumpScale = bumpCfg.scale;
+    bodyMaterial.needsUpdate = true;
+
+    siliconeTipMaterial.color.set(colorObj.tipHex || '#556272');
+    ledMaterial.color.set(colorObj.ledHex || '#2D6BFF');
+    ledMaterial.emissive.set(colorObj.ledHex || '#2D6BFF');
+    ledCoreMaterial.emissive.set(colorObj.ledHex || '#2D6BFF');
+    ledPointLight.color.set(colorObj.ledHex || '#2D6BFF');
   }
 
   function resetRotation() {
-    targetRotX = isOpen ? 0.36 : 0.24;
-    targetRotY = -0.42;
-    targetZoom = inspectMode ? 3.95 : 4.65;
+    targetRotX = isOpen ? 0.28 : 0.14;
+    targetRotY = 0;
+    targetZoom = inspectMode ? 4.35 : 5.35;
   }
 
   const dom = renderer.domElement;
@@ -313,7 +503,7 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
     lastInteractTime = performance.now();
 
     targetRotY += dx * 0.011;
-    targetRotX = Math.max(-1.35, Math.min(1.45, targetRotX + dy * 0.009));
+    targetRotX = Math.max(-1.25, Math.min(1.4, targetRotX + dy * 0.009));
   }
 
   function onPointerUp(e) {
@@ -324,14 +514,13 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
 
     const totalDelta = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
     if (dragMovedDistance < 6 && totalDelta < 6) {
-      // Tap/click on case toggles open/close cleanly
-      setOpen(!isOpen, false);
+      setOpen(!isOpen, !isOpen);
     }
   }
 
   function onWheel(e) {
     e.preventDefault();
-    targetZoom = Math.max(3.15, Math.min(6.1, targetZoom + e.deltaY * 0.002));
+    targetZoom = Math.max(3.4, Math.min(6.8, targetZoom + e.deltaY * 0.0022));
   }
 
   dom.addEventListener('pointerdown', onPointerDown);
@@ -361,9 +550,9 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
     if (disposed) return;
     rafId = requestAnimationFrame(animate);
 
-    // Subtle showroom slow spin when idle
-    if (!isDragging && now - lastInteractTime > 2600) {
-      targetRotY += 0.0028;
+    // Subtle showroom float/orbit when idle
+    if (!isDragging && now - lastInteractTime > 3200) {
+      targetRotY += 0.0024;
     }
 
     currentRotX += (targetRotX - currentRotX) * 0.1;
@@ -371,31 +560,42 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
     currentZoom += (targetZoom - currentZoom) * 0.1;
 
     lidProgress += (targetLidProgress - lidProgress) * 0.11;
-    budLiftProgress += (targetBudLift - budLiftProgress) * 0.095;
+    budFloatProgress += (targetBudFloat - budFloatProgress) * 0.095;
 
     rootGroup.rotation.x = currentRotX;
     rootGroup.rotation.y = currentRotY;
     camera.position.z = currentZoom;
-    camera.lookAt(0, isOpen ? 0.12 : 0, 0);
+    camera.lookAt(0, isOpen ? 0.12 : -0.04, 0);
 
-    // Hinged lid opening arc
-    lidPivot.rotation.x = -lidProgress * 1.48;
+    // Hinged lid swing open
+    lidPivot.rotation.x = -lidProgress * 1.46;
 
-    // Earbuds smoothly elevate out of pebble wells and angle for 360 inspection
-    const liftY = 0.06 + budLiftProgress * 0.56;
-    const spreadX = 0.44 + Math.max(0, budLiftProgress - 0.5) * 0.2;
-    const tiltBud = Math.min(1, budLiftProgress) * 0.34;
+    // Smooth interpolation between flanking studio plinth pose and elevated inspection pose
+    leftBud.position.lerpVectors(restLeftPos, inspectLeftPos, budFloatProgress);
+    rightBud.position.lerpVectors(restRightPos, inspectRightPos, budFloatProgress);
 
-    leftBud.position.set(-spreadX, liftY, 0.04 + budLiftProgress * 0.1);
-    leftBud.rotation.set(tiltBud, 0.25 * budLiftProgress, 0.16 * budLiftProgress);
+    leftBud.rotation.set(
+      THREE.MathUtils.lerp(restLeftRot.x, inspectLeftRot.x, budFloatProgress),
+      THREE.MathUtils.lerp(restLeftRot.y, inspectLeftRot.y, budFloatProgress),
+      THREE.MathUtils.lerp(restLeftRot.z, inspectLeftRot.z, budFloatProgress)
+    );
+    rightBud.rotation.set(
+      THREE.MathUtils.lerp(restRightRot.x, inspectRightRot.x, budFloatProgress),
+      THREE.MathUtils.lerp(restRightRot.y, inspectRightRot.y, budFloatProgress),
+      THREE.MathUtils.lerp(restRightRot.z, inspectRightRot.z, budFloatProgress)
+    );
 
-    rightBud.position.set(spreadX, liftY, 0.04 + budLiftProgress * 0.1);
-    rightBud.rotation.set(tiltBud, -0.25 * budLiftProgress, -0.16 * budLiftProgress);
+    if (budFloatProgress > 0.1) {
+      const hoverBob = Math.sin(now * 0.0022) * 0.025 * budFloatProgress;
+      leftBud.position.y += hoverBob;
+      rightBud.position.y += hoverBob;
+    }
 
-    // Gentle LED breathing intensity
-    const pulse = 1.6 + Math.sin(now * 0.0024) * 0.35;
+    // Gentle LED breathing intensity matching studio glow
+    const pulse = 1.9 + Math.sin(now * 0.0024) * 0.38;
     ledMaterial.emissiveIntensity = pulse;
-    ledPointLight.intensity = 0.8 + Math.sin(now * 0.0024) * 0.25;
+    ledCoreMaterial.emissiveIntensity = pulse * 1.45;
+    ledPointLight.intensity = 1.25 + Math.sin(now * 0.0024) * 0.3;
 
     renderer.render(scene, camera);
   }
@@ -405,7 +605,7 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
 
   return {
     setColor,
-    openCase: (inspect = false) => setOpen(true, inspect),
+    openCase: (inspect = true) => setOpen(true, inspect),
     closeCase: () => setOpen(false, false),
     toggleInspect: () => setOpen(true, !inspectMode),
     resetView: resetRotation,
