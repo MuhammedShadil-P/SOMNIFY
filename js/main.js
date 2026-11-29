@@ -2,12 +2,13 @@
    SOMNIFY Multi-View Router, Pull-Rope Theme, Hero Scroll & Tactile Polish
    ========================================================================== */
 
-import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=31';
-import { initPullRope } from './pull-rope.js?v=31';
-import { initHeroScroll } from './hero-scroll.js?v=31';
-import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=31';
-import { initStore } from './store.js?v=31';
-import { initAssistantWidget } from './assistantUi.js?v=31';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=33';
+import { initPullRope } from './pull-rope.js?v=33';
+import { initHeroScroll } from './hero-scroll.js?v=33';
+import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=33';
+import { initStore } from './store.js?v=33';
+import { initAssistantWidget } from './assistantUi.js?v=33';
+import { initCreditsModal } from './creditsModal.js?v=36';
 
 function createToastController() {
   const toast = document.getElementById('toast');
@@ -327,6 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initQuietMomentsStepper();
   const filterReviewsCategory = initReviewsView();
   storeController = initStore(showToast, setView);
+  const creditsController = initCreditsModal();
   assistantController = initAssistantWidget({
     getActiveView: () => document.querySelector('.app-view.is-active')?.dataset.view || 'home',
     setView,
@@ -348,6 +350,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pullRopeController?.destroy();
     heroController?.destroy();
     storeController?.destroy();
+    creditsController?.destroy();
     assistantController?.destroy();
   });
 });
