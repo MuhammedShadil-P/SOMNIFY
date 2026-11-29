@@ -472,27 +472,23 @@ body.is-home .site-header {
   --mx: 50%;
   --my: 50%;
   --reveal-radius: 0px;
-  clip-path: circle(var(--reveal-radius, 0px) at var(--mx, 50%) var(--my, 50%));
-  will-change: clip-path, transform;
+  -webkit-mask-image: radial-gradient(
+    circle var(--reveal-radius, 0px) at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 0, 0, 1) 36%,
+    rgba(0, 0, 0, 0.72) 68%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--reveal-radius, 0px) at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 0, 0, 1) 36%,
+    rgba(0, 0, 0, 0.72) 68%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  will-change: transform, -webkit-mask-image, mask-image;
 }
 
 [data-theme="dark"] .hero-spotlight-canvas {
-  filter: brightness(0.84) contrast(1.06);
-}
-
-.hero-spotlight-ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 212px;
-  height: 212px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(250, 204, 21, 0.85);
-  box-shadow: 0 0 26px rgba(250, 204, 21, 0.25), inset 0 0 18px rgba(250, 247, 242, 0.22);
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 0.18s ease;
+  filter: brightness(0.92) contrast(1.04);
 }
 
 .hero-ivory-controls {

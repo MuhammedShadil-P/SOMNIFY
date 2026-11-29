@@ -16,7 +16,6 @@ export function initHeroScroll() {
   const stage = document.getElementById('hero-sticky-stage');
   const canvas = document.getElementById('hero-canvas');
   const spotCanvas = document.getElementById('hero-spotlight-canvas');
-  const spotRing = document.getElementById('hero-spotlight-ring');
   const animBtn = document.getElementById('hero-anim-btn');
   const ivoryLensBtn = document.getElementById('hero-ivory-lens-btn');
   const applyIvoryBtn = document.getElementById('hero-apply-ivory-btn');
@@ -91,24 +90,31 @@ export function initHeroScroll() {
         const blueDelta = b - r;
         const blueSat = b - maxRG;
 
-        const wCool = Math.max(0, Math.min(1, (blueDelta + 1) / 11));
+        // Capture full hardware shell & anti-aliased cool rim while keeping warm floor shadows natural
+        const coolMask = Math.max(0, Math.min(1, (blueDelta + 4) / 11));
+        const darkHardwareMask = lum < 75 ? Math.max(0, Math.min(1, (78 - lum) / 28)) : 0;
+        const wCool = Math.max(coolMask, darkHardwareMask);
         if (wCool <= 0.01) continue;
 
+        // Smooth weight strictly for true luminous blue LED seam & inner core
         const wLed = Math.max(
-          Math.max(0, Math.min(1, (b - 150) / 52)) * Math.max(0, Math.min(1, (blueSat - 40) / 36)),
-          Math.max(0, Math.min(1, (lum - 178) / 52)) * Math.max(0, Math.min(1, (blueDelta - 14) / 24))
+          Math.max(0, Math.min(1, (b - 154) / 48)) * Math.max(0, Math.min(1, (blueSat - 42) / 34)),
+          Math.max(0, Math.min(1, (lum - 180) / 50)) * Math.max(0, Math.min(1, (blueDelta - 14) / 22))
         );
 
-        const norm = Math.max(0, Math.min(1, lum / 155));
-        const shade = 0.52 + Math.pow(norm, 0.68) * 0.54;
-        const ivoryR = Math.min(250, 229 * shade);
-        const ivoryG = Math.min(244, 222 * shade);
-        const ivoryB = Math.min(226, 201 * shade);
+        // Luminous warm alabaster Cream Ivory (#E5DEC9 -> #F6F0E3 highlights) matching studio render
+        const norm = Math.max(0, Math.min(1, lum / 145));
+        const shade = 0.68 + Math.pow(norm, 0.54) * 0.4;
+        const cavityFactor = lum < 22 ? 0.86 + (lum / 22) * 0.14 : 1;
+        const ivoryR = Math.min(250, 229 * shade * cavityFactor);
+        const ivoryG = Math.min(244, 222 * shade * cavityFactor);
+        const ivoryB = Math.min(228, 201 * shade * cavityFactor);
 
-        const flare = Math.max(0, Math.min(1, (lum - 185) / 65));
-        const goldR = 248 + flare * 7;
-        const goldG = 186 + flare * 56;
-        const goldB = 58 + flare * 135;
+        // Warm Gold LED (#F7B733 -> luminous #FFF3C4 core flare)
+        const flare = Math.max(0, Math.min(1, (lum - 185) / 62));
+        const goldR = 247 + flare * 8;
+        const goldG = 185 + flare * 56;
+        const goldB = 56 + flare * 138;
 
         const targetR = ivoryR * (1 - wLed) + goldR * wLed;
         const targetG = ivoryG * (1 - wLed) + goldG * wLed;
@@ -188,7 +194,7 @@ export function initHeroScroll() {
 
     spotTargetX = Math.max(0, Math.min(rect.width, clientX - rect.left));
     spotTargetY = Math.max(0, Math.min(rect.height, clientY - rect.top));
-    spotTargetR = overUi ? 0 : Math.min(126, Math.max(92, rect.width * 0.088));
+    spotTargetR = overUi ? 0 : Math.min(78, Math.max(60, rect.width * 0.056));
   }
 
   function onPointerDown(e) {
@@ -264,7 +270,7 @@ export function initHeroScroll() {
       const rect = stage.getBoundingClientRect();
       spotTargetX = e.touches[0].clientX - rect.left;
       spotTargetY = e.touches[0].clientY - rect.top;
-      spotTargetR = 96;
+      spotTargetR = 68;
       wakeLoop();
     }
   }
@@ -553,12 +559,6 @@ export function initHeroScroll() {
       spotCanvas.style.setProperty('--mx', `${spotCurX.toFixed(1)}px`);
       spotCanvas.style.setProperty('--my', `${spotCurY.toFixed(1)}px`);
       spotCanvas.style.setProperty('--reveal-radius', `${spotCurR.toFixed(1)}px`);
-    }
-
-    if (spotRing) {
-      const showRing = spotCurR > 3 && ivoryLensOn && !ivoryLocked;
-      spotRing.style.opacity = showRing ? '1' : '0';
-      spotRing.style.transform = `translate3d(${spotCurX.toFixed(1)}px, ${spotCurY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${Math.max(0.08, spotCurR / 106).toFixed(3)})`;
     }
 
     drawFrame(Math.round(currentFloat));
