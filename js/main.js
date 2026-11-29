@@ -2,12 +2,12 @@
    SOMNIFY Multi-View Router, Pull-Rope Theme, Hero Scroll & Tactile Polish
    ========================================================================== */
 
-import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=26';
-import { initPullRope } from './pull-rope.js?v=26';
-import { initHeroScroll } from './hero-scroll.js?v=26';
-import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=26';
-import { initStore } from './store.js?v=26';
-import { initAssistantWidget } from './assistantUi.js?v=26';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=27';
+import { initPullRope } from './pull-rope.js?v=27';
+import { initHeroScroll } from './hero-scroll.js?v=27';
+import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=27';
+import { initStore } from './store.js?v=27';
+import { initAssistantWidget } from './assistantUi.js?v=27';
 
 function createToastController() {
   const toast = document.getElementById('toast');

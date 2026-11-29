@@ -314,7 +314,12 @@ export function createLiquidReveal(containerEl, options = {}) {
     trailUniforms[0].set(u, v, baseRadius, 1.0);
   }
 
+  function canInteract() {
+    return isActive && !document.hidden && window.innerWidth > 767;
+  }
+
   function triggerSplash(clientX, clientY) {
+    if (!canInteract()) return;
     cacheRect();
     const [u, v] = clientToUv(clientX, clientY);
     splashX = u;
@@ -331,7 +336,7 @@ export function createLiquidReveal(containerEl, options = {}) {
   }
 
   function onPointerMove(e) {
-    if (!isActive || document.hidden) return;
+    if (!canInteract() || e.pointerType === 'touch') return;
     const overUi = e.target?.closest?.(ignoreSelector);
     if (overUi) {
       hoverActive = false;
@@ -376,6 +381,7 @@ export function createLiquidReveal(containerEl, options = {}) {
   let downX = 0;
   let downY = 0;
   function onPointerDown(e) {
+    if (!canInteract() || e.pointerType === 'touch') return;
     if (e.target?.closest?.(ignoreSelector)) return;
     cacheRect();
     downX = e.clientX;
@@ -384,6 +390,7 @@ export function createLiquidReveal(containerEl, options = {}) {
   }
 
   function onPointerUp(e) {
+    if (!canInteract() || e.pointerType === 'touch') return;
     if (e.target?.closest?.(ignoreSelector)) return;
     const move = Math.hypot(e.clientX - downX, e.clientY - downY);
     if (move < 8) {
@@ -391,41 +398,15 @@ export function createLiquidReveal(containerEl, options = {}) {
     }
   }
 
-  function onTouchStart(e) {
-    if (e.target?.closest?.(ignoreSelector)) return;
-    if (!e.touches[0]) return;
-    cacheRect();
-    const t = e.touches[0];
-    const [u, v] = clientToUv(t.clientX, t.clientY);
-    hoverActive = true;
-    pointerTargetX = u;
-    pointerTargetY = v;
-    pointerSmoothX = u;
-    pointerSmoothY = v;
-    pushTrailPoint(u, v, 0.55);
-    wakeLoop();
-  }
-
-  function onTouchMove(e) {
-    if (!isActive || document.hidden || !e.touches[0]) return;
-    const t = e.touches[0];
-    const [u, v] = clientToUv(t.clientX, t.clientY);
-    const dist = Math.hypot(u - lastPointerX, v - lastPointerY);
-    lastPointerX = u;
-    lastPointerY = v;
-    pointerSpeed = Math.min(1.2, pointerSpeed * 0.55 + dist * 16.0);
-    hoverActive = true;
-    pointerTargetX = u;
-    pointerTargetY = v;
-    pushTrailPoint(u, v, pointerSpeed);
-    wakeLoop();
-  }
-
-  function onTouchEnd() {
-    // Allow liquid splash on mobile to gently settle & retract
+  function onTouchStart() {
+    // Liquid cursor interaction disabled on mobile touchscreens
     hoverActive = false;
-    wakeLoop();
+    hoverAlpha = 0;
   }
+
+  function onTouchMove() {}
+
+  function onTouchEnd() {}
 
   function handleResize() {
     if (disposed || resizeRaf !== null) return;
