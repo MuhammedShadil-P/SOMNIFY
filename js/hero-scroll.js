@@ -5,6 +5,8 @@
    - Demand-driven sleep when idle, paused offscreen & on hidden tabs
    ========================================================================== */
 
+import { createLiquidReveal } from './liquidReveal.js?v=24';
+
 const TOTAL_FRAMES = 238;
 const FRAME_PATH = (idx) => {
   const num = String(idx + 1).padStart(3, '0');
@@ -16,18 +18,46 @@ export function initHeroScroll() {
   const stage = document.getElementById('hero-sticky-stage');
   const canvas = document.getElementById('hero-canvas');
   const spotCanvas = document.getElementById('hero-spotlight-canvas');
+  const liquidStage = document.getElementById('hero-liquid-stage');
   const animBtn = document.getElementById('hero-anim-btn');
 
   if (!runway || !stage || !canvas) return null;
 
   const ctx = canvas.getContext('2d');
   const spotCtx = spotCanvas ? spotCanvas.getContext('2d') : null;
+  const altCanvas = document.createElement('canvas');
+  const altCtx = altCanvas.getContext('2d');
+
+  let useWebglLiquid = Boolean(liquidStage);
+  const liquidReveal = liquidStage
+    ? createLiquidReveal(liquidStage, {
+        eventTarget: stage,
+        startActive: true,
+        onUnsupported: () => {
+          useWebglLiquid = false;
+          if (liquidStage) liquidStage.style.display = 'none';
+          if (spotCanvas) spotCanvas.classList.add('is-fallback');
+        },
+      })
+    : null;
+  if (!liquidReveal) {
+    useWebglLiquid = false;
+    if (liquidStage) liquidStage.style.display = 'none';
+    if (spotCanvas) spotCanvas.classList.add('is-fallback');
+  }
   const frames = new Array(TOTAL_FRAMES);
   const loaded = new Array(TOTAL_FRAMES).fill(false);
   const ivoryCache = new Array(TOTAL_FRAMES);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  function isSpotlightEnabled() {
+    return (
+      stageWidth > 767 &&
+      !(window.matchMedia('(hover: none)').matches && window.matchMedia('(any-pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches)
+    );
+  }
 
   // Cached layout geometry so scroll/pointermove perform zero reflows
   let stageWidth = stage.clientWidth || window.innerWidth;
@@ -171,6 +201,15 @@ export function initHeroScroll() {
   }
 
   function setSpotlightOverStage(clientX, clientY, target) {
+    if (!isSpotlightEnabled()) {
+      spotTargetR = 0;
+      spotCurR = 0;
+      if (spotCanvas) spotCanvas.style.display = 'none';
+      return;
+    }
+    if (spotCanvas && spotCanvas.style.display === 'none') {
+      spotCanvas.style.display = 'block';
+    }
     const overUi =
       target &&
       target.closest &&
@@ -221,8 +260,7 @@ export function initHeroScroll() {
 
   function onPointerMove(e) {
     if (!isActiveView || document.hidden) return;
-    const pointerIsTouch = e.pointerType === 'touch';
-    if (!pointerIsTouch && stageWidth && stageHeight) {
+    if (isSpotlightEnabled() && e.pointerType !== 'touch' && stageWidth && stageHeight) {
       if (!reducedMotion) {
         const nx = ((e.clientX - stageLeft) / stageWidth - 0.5) * 2;
         const ny = ((e.clientY - stageTop) / stageHeight - 0.5) * 2;
@@ -232,7 +270,6 @@ export function initHeroScroll() {
       isHoveringStage = true;
       updateSpotlightHint(true);
       setSpotlightOverStage(e.clientX, e.clientY, e.target);
-      // Apply initial position immediately on entry so mask coordinates match pointer instantly
       if (spotCanvas) {
         spotCanvas.style.setProperty('--ivory-x', `${spotCurX.toFixed(1)}px`);
         spotCanvas.style.setProperty('--ivory-y', `${spotCurY.toFixed(1)}px`);
@@ -266,24 +303,12 @@ export function initHeroScroll() {
     wakeLoop();
   }
 
-  function onTouchStart(e) {
-    if (e.target.closest('button, a, .home-actions-row, .pull-rope-host, .hero-subtle-play')) {
-      return;
-    }
+  function onTouchStart() {
     cacheLayoutMetrics();
-    if (e.touches[0]) {
-      isHoveringStage = true;
-      updateSpotlightHint(true);
-      spotTargetX = e.touches[0].clientX - stageLeft;
-      spotTargetY = e.touches[0].clientY - stageTop;
-      spotTargetR = 96;
-      if (reducedMotion) {
-        spotCurX = spotTargetX;
-        spotCurY = spotTargetY;
-        spotCurR = spotTargetR;
-      }
-      wakeLoop();
-    }
+    // Touch/mobile viewports intentionally keep Cream Ivory spotlight off cleanly
+    spotTargetR = 0;
+    spotCurR = 0;
+    if (spotCanvas) spotCanvas.style.display = 'none';
   }
 
   function onScroll() {
@@ -405,6 +430,7 @@ export function initHeroScroll() {
 
   function resizeCanvas() {
     sizeOneCanvas(canvas, ctx);
+    sizeOneCanvas(altCanvas, altCtx);
     sizeOneCanvas(spotCanvas, spotCtx);
     lastDrawnIdx = -1;
     drawFrame(Math.round(currentFloat), true);
@@ -417,18 +443,31 @@ export function initHeroScroll() {
     targetCtx.clearRect(0, 0, w, h);
 
     if (w <= 767) {
-      let drawW, drawH, dx, dy;
-      if (stageRatio > imgRatio) {
-        drawW = w;
-        drawH = w / imgRatio;
-        dx = 0;
-        dy = (h - drawH) * 0.55;
-      } else {
-        drawH = h;
-        drawW = h * imgRatio;
-        dx = (w - drawW) * 0.5;
-        dy = 0;
+      // Scale mobile product (~0.86x) below the upper action pills with seamless top/bottom stone extension
+      const mobileScale = 0.86;
+      const drawW = Math.max(w, Math.round(h * imgRatio * mobileScale));
+      const drawH = Math.round(drawW / imgRatio);
+      const dx = Math.round((w - drawW) * 0.5);
+      const dy = Math.round((h - drawH) * 0.68);
+
+      if (dy > 0) {
+        targetCtx.save();
+        targetCtx.translate(dx, dy);
+        targetCtx.scale(1, -1);
+        targetCtx.drawImage(imgSource, 0, 0, natW, 56, 0, 0, drawW, dy + 2);
+        targetCtx.restore();
       }
+
+      const bottomStart = dy + drawH;
+      const bottomGap = h - bottomStart;
+      if (bottomGap > 0) {
+        targetCtx.save();
+        targetCtx.translate(dx, bottomStart);
+        targetCtx.scale(1, -1);
+        targetCtx.drawImage(imgSource, 0, natH - 46, natW, 46, 0, -bottomGap, drawW, bottomGap + 2);
+        targetCtx.restore();
+      }
+
       targetCtx.drawImage(imgSource, dx, dy, drawW, drawH);
     } else {
       const drawH = h;
@@ -472,9 +511,19 @@ export function initHeroScroll() {
     const natH = img.naturalHeight;
 
     paintFrameToContext(ctx, img, stageWidth, stageHeight, natW, natH);
-    if (spotCtx) {
-      const ivorySource = buildIvoryFrameCanvas(drawIdx, img);
+    const ivorySource = buildIvoryFrameCanvas(drawIdx, img);
+
+    if (useWebglLiquid && liquidReveal && altCtx) {
+      paintFrameToContext(altCtx, ivorySource, stageWidth, stageHeight, natW, natH);
+      liquidReveal.syncCanvasSources(canvas, altCanvas);
+      if (spotCanvas) spotCanvas.style.display = 'none';
+    } else if (spotCtx && isSpotlightEnabled()) {
+      if (spotCanvas && spotCanvas.style.display === 'none') {
+        spotCanvas.style.display = 'block';
+      }
       paintFrameToContext(spotCtx, ivorySource, stageWidth, stageHeight, natW, natH);
+    } else if (spotCanvas) {
+      spotCanvas.style.display = 'none';
     }
 
     lastDrawnIdx = drawIdx;
@@ -523,21 +572,24 @@ export function initHeroScroll() {
       const transformStr = `translate3d(${curPx.toFixed(2)}px, ${curPy.toFixed(2)}px, 0) scale(1.03)`;
       canvas.style.transform = transformStr;
       if (spotCanvas) spotCanvas.style.transform = transformStr;
+      if (liquidStage) liquidStage.style.transform = transformStr;
     }
 
-    // Smooth Cream Ivory cursor reveal interpolation (0.14 lerp) using --ivory-x / --ivory-y / --ivory-r
-    spotCurX += (spotTargetX - spotCurX) * 0.14;
-    spotCurY += (spotTargetY - spotCurY) * 0.14;
-    spotCurR += (spotTargetR - spotCurR) * 0.14;
+    // Fallback CSS spotlight variables when WebGL is unavailable
+    if (!useWebglLiquid) {
+      spotCurX += (spotTargetX - spotCurX) * 0.14;
+      spotCurY += (spotTargetY - spotCurY) * 0.14;
+      spotCurR += (spotTargetR - spotCurR) * 0.14;
 
-    if (Math.abs(spotTargetX - spotCurX) < 0.08) spotCurX = spotTargetX;
-    if (Math.abs(spotTargetY - spotCurY) < 0.08) spotCurY = spotTargetY;
-    if (Math.abs(spotTargetR - spotCurR) < 0.08) spotCurR = spotTargetR;
+      if (Math.abs(spotTargetX - spotCurX) < 0.08) spotCurX = spotTargetX;
+      if (Math.abs(spotTargetY - spotCurY) < 0.08) spotCurY = spotTargetY;
+      if (Math.abs(spotTargetR - spotCurR) < 0.08) spotCurR = spotTargetR;
 
-    if (spotCanvas) {
-      spotCanvas.style.setProperty('--ivory-x', `${spotCurX.toFixed(1)}px`);
-      spotCanvas.style.setProperty('--ivory-y', `${spotCurY.toFixed(1)}px`);
-      spotCanvas.style.setProperty('--ivory-r', `${spotCurR.toFixed(1)}px`);
+      if (spotCanvas) {
+        spotCanvas.style.setProperty('--ivory-x', `${spotCurX.toFixed(1)}px`);
+        spotCanvas.style.setProperty('--ivory-y', `${spotCurY.toFixed(1)}px`);
+        spotCanvas.style.setProperty('--ivory-r', `${spotCurR.toFixed(1)}px`);
+      }
     }
 
     drawFrame(Math.round(currentFloat));
@@ -567,8 +619,12 @@ export function initHeroScroll() {
   wakeLoop();
 
   return {
+    setRevealImages: (primaryUrl, secondaryUrl) => {
+      liquidReveal?.setImages(primaryUrl, secondaryUrl);
+    },
     setActive: (active) => {
       isActiveView = Boolean(active);
+      liquidReveal?.setActive(isActiveView);
       if (isActiveView) {
         autoPlayLastTime = performance.now();
         cacheLayoutMetrics();
@@ -589,6 +645,7 @@ export function initHeroScroll() {
     destroy: () => {
       destroyed = true;
       stopLoop();
+      liquidReveal?.destroy();
       if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
       stage.removeEventListener('pointerenter', onPointerEnter);
       stage.removeEventListener('pointerdown', onPointerDown);

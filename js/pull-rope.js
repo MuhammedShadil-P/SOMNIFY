@@ -208,9 +208,10 @@ export function initPullRope(onThemeChange) {
   function onPointerMove(e) {
     if (!isDragging || e.pointerId !== pointerId) return;
 
-    const hostRect = host.getBoundingClientRect();
-    const relX = e.clientX - (hostRect.left + ANCHOR_X);
-    const relY = Math.max(40, e.clientY - hostRect.top);
+    const wrapRect = wrapEl ? wrapEl.getBoundingClientRect() : host.getBoundingClientRect();
+    const scale = wrapRect.width ? wrapRect.width / 128 : 1;
+    const relX = (e.clientX - (wrapRect.left + ANCHOR_X * scale)) / scale;
+    const relY = Math.max(40, (e.clientY - wrapRect.top) / scale);
 
     dragDistance = Math.hypot(e.clientX - startClientX, e.clientY - startClientY);
 
@@ -243,17 +244,14 @@ export function initPullRope(onThemeChange) {
     }
 
     if (dragDistance < 8 && !triggeredInDrag) {
-      if (!reducedMotion) {
-        vLength = 14;
-        vAngle += (angle >= 0 ? -1 : 1) * 0.18;
-      }
+      // Quick click / tap: apply tactile spring tug + lively pendulum swing impulse
+      vLength = 15;
+      vAngle += (angle >= 0 ? -1 : 1) * 0.24;
       toggleTheme();
-    } else if (!reducedMotion) {
-      vLength = -(length - REST_LENGTH) * 0.34;
-      vAngle += -angle * 0.06;
     } else {
-      length = REST_LENGTH;
-      angle = 0;
+      // Elastic release recoil + residual swing momentum
+      vLength = -(length - REST_LENGTH) * 0.36;
+      vAngle += -angle * 0.08;
     }
     updateVisuals();
     if (!isAtRest()) wakeLoop();
@@ -262,10 +260,8 @@ export function initPullRope(onThemeChange) {
   function onKeyDown(e) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (!reducedMotion) {
-        vLength = 14;
-        vAngle = 0.16;
-      }
+      vLength = 15;
+      vAngle = 0.22;
       toggleTheme();
       wakeLoop();
     }
