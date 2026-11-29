@@ -2,13 +2,14 @@
    SOMNIFY Multi-View Router, Pull-Rope Theme, Hero Scroll & Tactile Polish
    ========================================================================== */
 
-import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=33';
-import { initPullRope } from './pull-rope.js?v=33';
-import { initHeroScroll } from './hero-scroll.js?v=33';
-import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=33';
-import { initStore } from './store.js?v=33';
-import { initAssistantWidget } from './assistantUi.js?v=33';
-import { initCreditsModal } from './creditsModal.js?v=36';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=37';
+import { initPullRope } from './pull-rope.js?v=37';
+import { initHeroScroll } from './hero-scroll.js?v=37';
+import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=37';
+import { initStore } from './store.js?v=37';
+import { initAssistantWidget } from './assistantUi.js?v=37';
+import { initCreditsModal } from './creditsModal.js?v=37';
+import { initSoundLab } from './soundLab.js?v=37';
 
 function createToastController() {
   const toast = document.getElementById('toast');
@@ -44,7 +45,7 @@ function initViewRouter(onViewChange) {
   const views = document.querySelectorAll('[data-view]');
   const navLinks = document.getElementById('nav-links');
   const menuBtn = document.getElementById('mobile-menu-btn');
-  const validViews = new Set(['home', 'how-it-works', 'reviews', 'shop', 'order-confirmation']);
+  const validViews = new Set(['home', 'how-it-works', 'reviews', 'demo', 'shop', 'order-confirmation']);
 
   function setView(viewName, updateHash = true) {
     const target = validViews.has(viewName) ? viewName : 'home';
@@ -308,7 +309,9 @@ function initReviewsView() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const showToast = createToastController();
+  let soundLabController = null;
   const pullRopeController = initPullRope((theme) => {
+    soundLabController?.refreshTheme();
     showToast(theme === 'black' ? 'Dark mode enabled' : 'Light mode enabled');
   });
   const heroController = initHeroScroll();
@@ -318,6 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const setView = initViewRouter((view) => {
     heroController?.setActive(view === 'home');
     storeController?.setViewActive(view === 'shop');
+    soundLabController?.setViewActive(view === 'demo');
     assistantController?.refreshContext();
   });
 
@@ -328,6 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initQuietMomentsStepper();
   const filterReviewsCategory = initReviewsView();
   storeController = initStore(showToast, setView);
+  soundLabController = initSoundLab(showToast);
   const creditsController = initCreditsModal();
   assistantController = initAssistantWidget({
     getActiveView: () => document.querySelector('.app-view.is-active')?.dataset.view || 'home',
@@ -345,11 +350,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const activeView = document.querySelector('.app-view.is-active')?.dataset.view || 'home';
   heroController?.setActive(activeView === 'home');
   storeController?.setViewActive(activeView === 'shop');
+  soundLabController?.setViewActive(activeView === 'demo');
 
   window.addEventListener('pagehide', () => {
     pullRopeController?.destroy();
     heroController?.destroy();
     storeController?.destroy();
+    soundLabController?.destroy();
     creditsController?.destroy();
     assistantController?.destroy();
   });

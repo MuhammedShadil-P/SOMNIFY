@@ -14,8 +14,8 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/tokens.css?v=36" />
-  <link rel="stylesheet" href="./styles/main.css?v=36" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=37" />
+  <link rel="stylesheet" href="./styles/main.css?v=37" />
 </head>
 <body class="is-home">
 
@@ -37,6 +37,7 @@
         <button type="button" class="nav-link is-active" data-nav="home">Home</button>
         <button type="button" class="nav-link" data-nav="how-it-works">How It Works</button>
         <button type="button" class="nav-link" data-nav="reviews">Reviews</button>
+        <button type="button" class="nav-link" data-nav="demo">Demo</button>
         <button type="button" class="nav-link" data-nav="shop">Shop Now</button>
         <a href="https://somnifybrochurebooklet.vercel.app/" class="nav-link">Brochure</a>
       </nav>
@@ -74,6 +75,7 @@
             <nav class="home-actions-row" aria-label="Home navigation">
               <button type="button" class="btn btn--yellow btn--hero btn--shop-glow" data-nav="shop">Shop Now</button>
               <button type="button" class="btn btn--hero-glass" data-nav="reviews">Reviews</button>
+              <button type="button" class="btn btn--hero-glass home-demo-btn" data-nav="demo">Demo</button>
               <button type="button" class="btn btn--hero-glass home-how-btn" data-nav="how-it-works">How It Works</button>
               <a href="https://somnifybrochurebooklet.vercel.app/" class="btn btn--hero-glass" id="home-brochure-btn">Brochure</a>
             </nav>
@@ -193,6 +195,21 @@
         <div class="reviews-grid" id="reviews-grid"></div>
 
         <div class="comparison-section" id="comparison-section"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3.5: Interactive Live Sound Lab (#demo) -->
+    <section class="app-view page-shell demo-view" data-view="demo" aria-label="Live Sound Lab" aria-hidden="true">
+      <div class="container">
+        <div class="page-topbar">
+          <div>
+            <div class="section-kicker">LIVE SOUND LAB · PROCEDURAL WEB AUDIO</div>
+            <h2 class="display-lg">Nocturnal Soundscape Mixer</h2>
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" data-nav="home">← Back to Home</button>
+        </div>
+
+        <div id="sound-lab-root"></div>
       </div>
     </section>
 
@@ -332,6 +349,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js?v=36"></script>
+  <script type="module" src="./js/main.js?v=37"></script>
 </body>
 </html>
