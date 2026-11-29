@@ -5,7 +5,7 @@
    - Demand-driven sleep when idle, paused offscreen & on hidden tabs
    ========================================================================== */
 
-import { createLiquidReveal } from './liquidReveal.js?v=27';
+import { createLiquidReveal } from './liquidReveal.js?v=28';
 
 const TOTAL_FRAMES = 238;
 const CREAM_IVORY_HERO_SRC = './assets/colors/cream-ivory-hero.jpg';
@@ -514,26 +514,24 @@ export function initHeroScroll() {
     const natH = imgSource.naturalHeight;
     if (!natW || !natH) return;
 
-    // Seamless dark studio slate backdrop matching cream-ivory-hero.jpg edges
-    const bgGrad = targetCtx.createRadialGradient(w * 0.5, h * 0.54, 40, w * 0.5, h * 0.54, Math.max(w, h) * 0.72);
-    bgGrad.addColorStop(0, '#131720');
-    bgGrad.addColorStop(1, '#07090d');
+    // Dark basalt slate backdrop matching cream-ivory-hero.jpg edges seamlessly
+    const bgGrad = targetCtx.createRadialGradient(w * 0.5, h * 0.56, 30, w * 0.5, h * 0.56, Math.max(w, h) * 0.72);
+    bgGrad.addColorStop(0, '#10141c');
+    bgGrad.addColorStop(1, '#06080c');
     targetCtx.fillStyle = bgGrad;
     targetCtx.fillRect(0, 0, w, h);
 
-    const isMobile = w <= 767;
-    const targetSize = isMobile
-      ? Math.round(w * 1.12)
-      : Math.round(Math.min(w * 0.92, h * 1.02));
+    // Match the Cream Ivory case & earbuds size 1:1 with the default Midnight Blue case (~49% of height)
+    const targetSize = Math.round(Math.min(w * 0.52, h * 0.49));
     const drawW = targetSize;
     const drawH = targetSize;
     const dx = Math.round((w - drawW) * 0.5);
-    const dy = Math.round((h - drawH) * (isMobile ? 0.62 : 0.52));
+    const dy = Math.round(h * 0.58 - drawH * 0.55);
 
     targetCtx.drawImage(imgSource, dx, dy, drawW, drawH);
 
-    // Subtle edge vignette feather so square frame blends seamlessly on ultrawide/portrait screens
-    const sideFadeW = Math.max(24, Math.round(drawW * 0.14));
+    // Smooth four-edge vignette melt into the surrounding studio slate
+    const sideFadeW = Math.max(28, Math.round(drawW * 0.22));
     if (dx > 0) {
       const leftGrad = targetCtx.createLinearGradient(dx, 0, dx + sideFadeW, 0);
       leftGrad.addColorStop(0, '#090b10');
@@ -548,7 +546,7 @@ export function initHeroScroll() {
       targetCtx.fillRect(dx + drawW - sideFadeW, dy, sideFadeW, drawH);
     }
     if (dy > 0) {
-      const topFadeH = Math.max(20, Math.round(drawH * 0.12));
+      const topFadeH = Math.max(24, Math.round(drawH * 0.2));
       const topGrad = targetCtx.createLinearGradient(0, dy, 0, dy + topFadeH);
       topGrad.addColorStop(0, '#090b10');
       topGrad.addColorStop(1, 'rgba(9,11,16,0)');
