@@ -14,8 +14,8 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/tokens.css?v=10" />
-  <link rel="stylesheet" href="./styles/main.css?v=10" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=12" />
+  <link rel="stylesheet" href="./styles/main.css?v=12" />
 </head>
 <body class="is-home">
 
@@ -38,6 +38,7 @@
         <button type="button" class="nav-link" data-nav="how-it-works">How It Works</button>
         <button type="button" class="nav-link" data-nav="reviews">Reviews</button>
         <button type="button" class="nav-link" data-nav="shop">Shop Now</button>
+        <a href="https://somnifybrochurebooklet.vercel.app/" class="nav-link">Brochure</a>
       </nav>
 
       <div class="header-actions">
@@ -53,8 +54,10 @@
     <!-- VIEW 1: Scroll-Driven Animated Home (No Feature Blocks + Horizontal Buttons) -->
     <section class="app-view home-view is-active" data-view="home" aria-label="Home">
       <div class="hero-scroll-runway" id="hero-scroll-runway">
-        <div class="hero-sticky-stage">
-          <canvas id="hero-canvas" class="hero-canvas" aria-label="Somnify earbuds scroll animation"></canvas>
+        <div class="hero-sticky-stage" id="hero-sticky-stage">
+          <canvas id="hero-canvas" class="hero-canvas" aria-label="Somnify earbuds scroll and drag animation"></canvas>
+          <canvas id="hero-spotlight-canvas" class="hero-spotlight-canvas" aria-hidden="true"></canvas>
+          <div id="hero-spotlight-ring" class="hero-spotlight-ring" aria-hidden="true"></div>
           <div class="hero-ambient-glow" aria-hidden="true"></div>
 
           <div class="hero-overlay-clean">
@@ -67,7 +70,19 @@
               <button type="button" class="btn btn--yellow btn--hero btn--shop-glow" data-nav="shop">Shop Now</button>
               <button type="button" class="btn btn--hero-glass" data-nav="reviews">Reviews</button>
               <button type="button" class="btn btn--hero-glass" data-nav="how-it-works">How It Works</button>
+              <a href="https://somnifybrochurebooklet.vercel.app/" class="btn btn--hero-glass" id="home-brochure-btn">Brochure</a>
             </nav>
+
+            <button
+              type="button"
+              class="hero-subtle-play"
+              id="hero-anim-btn"
+              aria-label="Play scroll animation"
+              title="Play product rotation animation"
+            >
+              <span class="subtle-play-icon" aria-hidden="true">▶</span>
+              <span class="subtle-play-label">Animate</span>
+            </button>
           </div>
         </div>
       </div>
@@ -307,6 +322,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js?v=11"></script>
+  <script type="module" src="./js/main.js?v=12"></script>
 </body>
 </html>
