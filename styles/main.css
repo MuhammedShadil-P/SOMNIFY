@@ -576,7 +576,6 @@ body.is-home .site-header {
 
 .hero-overlay-clean {
   position: relative;
-  z-index: 4;
   width: 100%;
   max-width: var(--container-max);
   height: 100%;
@@ -586,17 +585,20 @@ body.is-home .site-header {
 }
 
 .home-brand-header {
+  position: relative;
+  z-index: 8;
   padding-top: clamp(1.35rem, 3.2vh, 2.25rem);
   max-width: 360px;
 }
 
 [data-theme="dark"] .home-brand-header {
   color: #F5F5F7;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.88);
 }
 
 [data-theme="light"] .home-brand-header {
-  color: #141414;
+  color: #F4F2EE;
+  mix-blend-mode: difference;
 }
 
 .home-eyebrow {

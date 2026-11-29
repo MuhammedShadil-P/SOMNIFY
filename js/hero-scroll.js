@@ -5,7 +5,7 @@
    - Demand-driven sleep when idle, paused offscreen & on hidden tabs
    ========================================================================== */
 
-import { createLiquidReveal } from './liquidReveal.js?v=29';
+import { createLiquidReveal } from './liquidReveal.js?v=31';
 
 const TOTAL_FRAMES = 238;
 const CREAM_IVORY_HERO_SRC = './assets/colors/cream-ivory-hero.jpg';
@@ -514,51 +514,85 @@ export function initHeroScroll() {
     const natH = imgSource.naturalHeight;
     if (!natW || !natH) return;
 
-    // Dark basalt slate backdrop matching cream-ivory-hero.jpg edges seamlessly
-    const bgGrad = targetCtx.createRadialGradient(w * 0.5, h * 0.56, 30, w * 0.5, h * 0.56, Math.max(w, h) * 0.72);
-    bgGrad.addColorStop(0, '#10141c');
-    bgGrad.addColorStop(1, '#06080c');
-    targetCtx.fillStyle = bgGrad;
+    targetCtx.fillStyle = '#07090d';
     targetCtx.fillRect(0, 0, w, h);
 
-    // Match the Cream Ivory case & earbuds size 1:1 with the default Midnight Blue case (~49% of height)
-    const targetSize = Math.round(Math.min(w * 0.52, h * 0.49));
+    // Keep the Cream Ivory case & earbuds sized equally to the default Midnight Blue case (~57% of stage height)
+    const targetSize = Math.round(Math.min(w * 0.62, h * 0.57));
     const drawW = targetSize;
     const drawH = targetSize;
     const dx = Math.round((w - drawW) * 0.5);
-    const dy = Math.round(h * 0.58 - drawH * 0.55);
+    const dy = Math.round(h * 0.575 - drawH * 0.545);
 
+    // Extend dark studio backdrop & stone surface outward cleanly on all four sides without enlarging the earbuds
+    const srcSideW = 84;
+    const srcCapH = 72;
+
+    // 1. Extended top/bottom bands (full viewport width)
+    if (dy > 0) {
+      targetCtx.save();
+      targetCtx.translate(dx, dy);
+      targetCtx.scale(1, -1);
+      targetCtx.drawImage(imgSource, 0, 0, natW, srcCapH, 0, 0, drawW, dy + 2);
+      targetCtx.restore();
+    }
+    const bottomStart = dy + drawH;
+    const bottomGap = h - bottomStart;
+    if (bottomGap > 0) {
+      targetCtx.save();
+      targetCtx.translate(dx, bottomStart);
+      targetCtx.scale(1, -1);
+      targetCtx.drawImage(imgSource, 0, natH - srcCapH - 20, natW * 0.85, srcCapH, 0, -bottomGap, drawW, bottomGap + 2);
+      targetCtx.restore();
+    }
+
+    // 2. Extended left/right slate studio wings covering full stage height seamlessly
+    if (dx > 0) {
+      targetCtx.save();
+      targetCtx.translate(dx, 0);
+      targetCtx.scale(-1, 1);
+      targetCtx.drawImage(imgSource, 0, 0, srcSideW, natH, 0, dy, dx + 2, drawH);
+      targetCtx.restore();
+
+      const rightStart = dx + drawW;
+      const rightWidth = w - rightStart;
+      if (rightWidth > 0) {
+        targetCtx.save();
+        targetCtx.translate(rightStart, 0);
+        targetCtx.scale(-1, 1);
+        targetCtx.drawImage(imgSource, natW - srcSideW, 0, srcSideW, natH * 0.84, -rightWidth, dy, rightWidth + 2, drawH);
+        targetCtx.restore();
+      }
+    }
+
+    // 3. Draw centered Cream Ivory hardware + dark slate pedestal at exact matched product size
     targetCtx.drawImage(imgSource, dx, dy, drawW, drawH);
 
-    // Smooth four-edge vignette melt into the surrounding studio slate
-    const sideFadeW = Math.max(28, Math.round(drawW * 0.22));
-    if (dx > 0) {
-      const leftGrad = targetCtx.createLinearGradient(dx, 0, dx + sideFadeW, 0);
-      leftGrad.addColorStop(0, '#090b10');
-      leftGrad.addColorStop(1, 'rgba(9,11,16,0)');
-      targetCtx.fillStyle = leftGrad;
-      targetCtx.fillRect(dx, dy, sideFadeW, drawH);
+    // Smooth corner polish over bottom-right corner mark & soft top/bottom studio fade
+    const cornerFade = targetCtx.createRadialGradient(
+      dx + drawW,
+      dy + drawH,
+      2,
+      dx + drawW,
+      dy + drawH,
+      Math.max(42, drawW * 0.14)
+    );
+    cornerFade.addColorStop(0, '#07090d');
+    cornerFade.addColorStop(1, 'rgba(7, 9, 13, 0)');
+    targetCtx.fillStyle = cornerFade;
+    targetCtx.fillRect(dx + drawW * 0.8, dy + drawH * 0.8, drawW * 0.25, drawH * 0.25);
 
-      const rightGrad = targetCtx.createLinearGradient(dx + drawW - sideFadeW, 0, dx + drawW, 0);
-      rightGrad.addColorStop(0, 'rgba(9,11,16,0)');
-      rightGrad.addColorStop(1, '#090b10');
-      targetCtx.fillStyle = rightGrad;
-      targetCtx.fillRect(dx + drawW - sideFadeW, dy, sideFadeW, drawH);
-    }
-    if (dy > 0) {
-      const topFadeH = Math.max(24, Math.round(drawH * 0.2));
-      const topGrad = targetCtx.createLinearGradient(0, dy, 0, dy + topFadeH);
-      topGrad.addColorStop(0, '#090b10');
-      topGrad.addColorStop(1, 'rgba(9,11,16,0)');
-      targetCtx.fillStyle = topGrad;
-      targetCtx.fillRect(dx, dy, drawW, topFadeH);
+    const topAmbient = targetCtx.createLinearGradient(0, 0, 0, h * 0.24);
+    topAmbient.addColorStop(0, '#07090d');
+    topAmbient.addColorStop(1, 'rgba(7, 9, 13, 0)');
+    targetCtx.fillStyle = topAmbient;
+    targetCtx.fillRect(0, 0, w, h * 0.24);
 
-      const botGrad = targetCtx.createLinearGradient(0, dy + drawH - topFadeH, 0, dy + drawH);
-      botGrad.addColorStop(0, 'rgba(9,11,16,0)');
-      botGrad.addColorStop(1, '#090b10');
-      targetCtx.fillStyle = botGrad;
-      targetCtx.fillRect(dx, dy + drawH - topFadeH, drawW, topFadeH);
-    }
+    const bottomAmbient = targetCtx.createLinearGradient(0, h * 0.86, 0, h);
+    bottomAmbient.addColorStop(0, 'rgba(7, 9, 13, 0)');
+    bottomAmbient.addColorStop(1, '#07090d');
+    targetCtx.fillStyle = bottomAmbient;
+    targetCtx.fillRect(0, h * 0.86, w, h * 0.14);
   }
 
   function drawFrame(idx, force = false) {
