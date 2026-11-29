@@ -3,8 +3,8 @@
    8-Color Swatches, Promo Codes, Shipping Estimator & Checkout Flow
    ========================================================================== */
 
-import { BUNDLES, COLORS, TIP_SIZES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=11';
-import { createSomnify3DViewer } from './viewer3d.js?v=11';
+  import { BUNDLES, COLORS, TIP_SIZES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=13';
+import { createSomnify3DViewer } from './viewer3d.js?v=13';
 
 const STORAGE_KEY = 'somnify_cart_v2';
 
@@ -797,6 +797,13 @@ export function initStore(showToast, navigateToView) {
       state.checkoutStep = Math.max(0, state.checkoutStep - 1);
       renderCart();
     }
+  });
+
+  window.addEventListener('somnify:select-color', (e) => {
+    const colorId = e?.detail?.colorId;
+    if (!colorId || !COLORS.some((c) => c.id === colorId)) return;
+    state.colorId = colorId;
+    renderConfigurator();
   });
 
   renderConfigurator();

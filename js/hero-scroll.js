@@ -1,8 +1,8 @@
 /* ==========================================================================
    SOMNIFY Scroll-Driven Hero Sequence — 238 Frames
-   + Drag-to-Rotate Case & Earbuds
-   + Interactive Color-Shift Cursor Spotlight Lens
-   + Discreet Auto-Play Animation Trigger (#hero-anim-btn)
+   + Interactive Cream Ivory (#E5DEC9 + Warm Gold LED) Cursor Spotlight Radius
+   + Toggle / Lock Cream Ivory Finish Synced to Shop Now
+   + Drag-to-Rotate Case & Earbuds + Discreet Animate Button
    ========================================================================== */
 
 const TOTAL_FRAMES = 238;
@@ -18,6 +18,8 @@ export function initHeroScroll() {
   const spotCanvas = document.getElementById('hero-spotlight-canvas');
   const spotRing = document.getElementById('hero-spotlight-ring');
   const animBtn = document.getElementById('hero-anim-btn');
+  const ivoryLensBtn = document.getElementById('hero-ivory-lens-btn');
+  const applyIvoryBtn = document.getElementById('hero-apply-ivory-btn');
 
   if (!runway || !stage || !canvas) return null;
 
@@ -25,10 +27,15 @@ export function initHeroScroll() {
   const spotCtx = spotCanvas ? spotCanvas.getContext('2d') : null;
   const frames = new Array(TOTAL_FRAMES);
   const loaded = new Array(TOTAL_FRAMES).fill(false);
+  const ivoryCache = new Array(TOTAL_FRAMES);
 
   let currentFloat = 0;
   let lastDrawnIdx = -1;
   let rafId = null;
+
+  // Cream Ivory spotlight & lock state
+  let ivoryLensOn = true;
+  let ivoryLocked = false;
 
   // Interactive drag-to-rotate offset (scrubs through the 238 rotation frames)
   let dragTargetOffset = 0;
@@ -43,7 +50,7 @@ export function initHeroScroll() {
   let autoPlayOffset = 0;
   let autoPlayLastTime = 0;
 
-  // Smooth desktop cursor parallax + color-reveal spotlight
+  // Smooth desktop cursor parallax + Cream Ivory cursor reveal spotlight
   let targetPx = 0;
   let targetPy = 0;
   let curPx = 0;
@@ -58,6 +65,79 @@ export function initHeroScroll() {
 
   const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+  function buildIvoryFrameCanvas(drawIdx, img) {
+    if (ivoryCache[drawIdx]) return ivoryCache[drawIdx];
+
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return img;
+
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const oCtx = off.getContext('2d');
+    oCtx.drawImage(img, 0, 0);
+
+    try {
+      const imgData = oCtx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const blueExcess = b - Math.max(r, g);
+
+        // 1) Convert Electric Cobalt Blue LED & glow into Warm Gold LED (#FACC15 / #E8B84B)
+        if (blueExcess > 16 && b > 95) {
+          const glowBoost = Math.min(1, blueExcess / 75);
+          const lumBoost = Math.min(1, lum / 170);
+          const coreWhite = Math.max(0, (b - 220) / 35) * (r > 130 ? 1 : 0.3);
+          data[i] = Math.min(255, Math.round(238 + glowBoost * 17));
+          data[i + 1] = Math.min(255, Math.round(182 + lumBoost * 42 + coreWhite * 28));
+          data[i + 2] = Math.min(255, Math.round(48 + coreWhite * 135));
+          continue;
+        }
+
+        // 2) Convert Midnight Blue earbuds & pebble case body into matte Cream Ivory (#E5DEC9)
+        const isCoolOrDarkHardware = (b >= r - 6 && lum < 178) || lum < 96;
+        if (isCoolOrDarkHardware) {
+          const norm = Math.max(0, Math.min(1, lum / 168));
+          const shade = 0.44 + Math.pow(norm, 0.72) * 0.64;
+          data[i] = Math.min(255, Math.round(229 * shade));
+          data[i + 1] = Math.min(255, Math.round(222 * shade));
+          data[i + 2] = Math.min(255, Math.round(201 * shade));
+        }
+      }
+
+      oCtx.putImageData(imgData, 0, 0);
+      ivoryCache[drawIdx] = off;
+      return off;
+    } catch {
+      return img;
+    }
+  }
+
+  function updateIvoryControlsUI() {
+    if (ivoryLensBtn) {
+      ivoryLensBtn.textContent = `Cream Ivory Lens: ${ivoryLensOn ? 'On' : 'Off'}`;
+      ivoryLensBtn.classList.toggle('is-active', ivoryLensOn);
+      ivoryLensBtn.setAttribute('aria-pressed', String(ivoryLensOn));
+    }
+    if (applyIvoryBtn) {
+      applyIvoryBtn.textContent = ivoryLocked ? 'Cream Ivory: Applied ✓' : 'Apply Cream Ivory';
+      applyIvoryBtn.classList.toggle('is-active', ivoryLocked);
+      applyIvoryBtn.setAttribute('aria-pressed', String(ivoryLocked));
+    }
+    if (!ivoryLensOn || ivoryLocked) {
+      spotTargetR = 0;
+    }
+    if (spotCanvas) {
+      spotCanvas.style.display = ivoryLocked || !ivoryLensOn ? 'none' : 'block';
+    }
+  }
+
   function updatePlayBtnLabel() {
     if (!animBtn) return;
     const icon = animBtn.querySelector('.subtle-play-icon');
@@ -69,21 +149,33 @@ export function initHeroScroll() {
   }
 
   function setSpotlightOverStage(clientX, clientY, target) {
+    if (!ivoryLensOn || ivoryLocked) {
+      spotTargetR = 0;
+      return;
+    }
     const rect = stage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
     const overUi =
       target &&
       target.closest &&
-      Boolean(target.closest('button, a, .home-actions-row, .pull-rope-host, .hero-subtle-play'));
+      Boolean(
+        target.closest(
+          'button, a, .home-actions-row, .pull-rope-host, .hero-subtle-play, .hero-ivory-controls'
+        )
+      );
 
     spotTargetX = Math.max(0, Math.min(rect.width, clientX - rect.left));
     spotTargetY = Math.max(0, Math.min(rect.height, clientY - rect.top));
-    spotTargetR = overUi ? 0 : Math.min(106, Math.max(82, rect.width * 0.08));
+    spotTargetR = overUi ? 0 : Math.min(126, Math.max(92, rect.width * 0.088));
   }
 
   stage.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button, a, .home-actions-row, .pull-rope-host, .hero-subtle-play')) {
+    if (
+      e.target.closest(
+        'button, a, .home-actions-row, .pull-rope-host, .hero-subtle-play, .hero-ivory-controls'
+      )
+    ) {
       return;
     }
     isDragging = true;
@@ -135,17 +227,46 @@ export function initHeroScroll() {
   stage.addEventListener(
     'touchstart',
     (e) => {
-      if (e.target.closest('button, a, .home-actions-row, .pull-rope-host, .hero-subtle-play')) {
+      if (
+        e.target.closest(
+          'button, a, .home-actions-row, .pull-rope-host, .hero-subtle-play, .hero-ivory-controls'
+        )
+      ) {
         return;
       }
-      if (e.touches[0]) {
-        spotTargetX = e.touches[0].clientX - stage.getBoundingClientRect().left;
-        spotTargetY = e.touches[0].clientY - stage.getBoundingClientRect().top;
-        spotTargetR = 86;
+      if (e.touches[0] && ivoryLensOn && !ivoryLocked) {
+        const rect = stage.getBoundingClientRect();
+        spotTargetX = e.touches[0].clientX - rect.left;
+        spotTargetY = e.touches[0].clientY - rect.top;
+        spotTargetR = 96;
       }
     },
     { passive: true }
   );
+
+  if (ivoryLensBtn) {
+    ivoryLensBtn.addEventListener('click', () => {
+      ivoryLensOn = !ivoryLensOn;
+      if (ivoryLensOn && ivoryLocked) {
+        ivoryLocked = false;
+      }
+      updateIvoryControlsUI();
+      drawFrame(Math.round(currentFloat), true);
+    });
+  }
+
+  if (applyIvoryBtn) {
+    applyIvoryBtn.addEventListener('click', () => {
+      ivoryLocked = !ivoryLocked;
+      updateIvoryControlsUI();
+      drawFrame(Math.round(currentFloat), true);
+      if (ivoryLocked) {
+        window.dispatchEvent(
+          new CustomEvent('somnify:select-color', { detail: { colorId: 'cream-ivory' } })
+        );
+      }
+    });
+  }
 
   if (animBtn) {
     animBtn.addEventListener('click', () => {
@@ -236,10 +357,8 @@ export function initHeroScroll() {
     drawFrame(Math.round(currentFloat), true);
   }
 
-  function paintFrameToContext(targetCtx, img, w, h) {
-    const imgW = img.naturalWidth;
-    const imgH = img.naturalHeight;
-    const imgRatio = imgW / imgH;
+  function paintFrameToContext(targetCtx, imgSource, w, h, natW, natH) {
+    const imgRatio = natW / natH;
     const stageRatio = w / h;
 
     targetCtx.clearRect(0, 0, w, h);
@@ -257,7 +376,7 @@ export function initHeroScroll() {
         dx = (w - drawW) * 0.5;
         dy = 0;
       }
-      targetCtx.drawImage(img, dx, dy, drawW, drawH);
+      targetCtx.drawImage(imgSource, dx, dy, drawW, drawH);
     } else {
       const drawH = h;
       const drawW = Math.round(h * imgRatio);
@@ -268,7 +387,7 @@ export function initHeroScroll() {
         targetCtx.save();
         targetCtx.translate(dx, 0);
         targetCtx.scale(-1, 1);
-        targetCtx.drawImage(img, 0, 0, edgeSrcW, imgH, 0, 0, dx + 2, drawH);
+        targetCtx.drawImage(imgSource, 0, 0, edgeSrcW, natH, 0, 0, dx + 2, drawH);
         targetCtx.restore();
 
         const rightStart = dx + drawW;
@@ -277,12 +396,12 @@ export function initHeroScroll() {
           targetCtx.save();
           targetCtx.translate(rightStart, 0);
           targetCtx.scale(-1, 1);
-          targetCtx.drawImage(img, imgW - 22, 0, 20, imgH, -rightWidth, 0, rightWidth + 2, drawH);
+          targetCtx.drawImage(imgSource, natW - 22, 0, 20, natH, -rightWidth, 0, rightWidth + 2, drawH);
           targetCtx.restore();
         }
       }
 
-      targetCtx.drawImage(img, dx, 0, drawW, drawH);
+      targetCtx.drawImage(imgSource, dx, 0, drawW, drawH);
     }
   }
 
@@ -298,9 +417,17 @@ export function initHeroScroll() {
     const h = stage.clientHeight;
     if (!w || !h) return;
 
-    paintFrameToContext(ctx, img, w, h);
-    if (spotCtx) {
-      paintFrameToContext(spotCtx, img, w, h);
+    const natW = img.naturalWidth;
+    const natH = img.naturalHeight;
+    const ivorySource = buildIvoryFrameCanvas(drawIdx, img);
+
+    if (ivoryLocked) {
+      paintFrameToContext(ctx, ivorySource, w, h, natW, natH);
+    } else {
+      paintFrameToContext(ctx, img, w, h, natW, natH);
+      if (spotCtx && ivoryLensOn) {
+        paintFrameToContext(spotCtx, ivorySource, w, h, natW, natH);
+      }
     }
 
     lastDrawnIdx = drawIdx;
@@ -314,14 +441,12 @@ export function initHeroScroll() {
   }
 
   function tick(now) {
-    // Momentum coasting after drag release
     if (!isDragging && Math.abs(dragVelocity) > 0.04) {
       dragTargetOffset += dragVelocity;
       dragVelocity *= 0.92;
     }
     dragCurrentOffset += (dragTargetOffset - dragCurrentOffset) * 0.22;
 
-    // Gentle auto-play sweep across all 238 frames when subtle Animate button is clicked
     if (isAutoPlaying) {
       const dt = Math.min(48, Math.max(8, now - autoPlayLastTime));
       autoPlayLastTime = now;
@@ -349,21 +474,21 @@ export function initHeroScroll() {
       if (spotCanvas) spotCanvas.style.transform = transformStr;
     }
 
-    // Smooth cursor spotlight interpolation
+    // Smooth Cream Ivory cursor spotlight interpolation (--mx, --my, --reveal-radius)
     spotCurX += (spotTargetX - spotCurX) * 0.2;
     spotCurY += (spotTargetY - spotCurY) * 0.2;
-    spotCurR += (spotTargetR - spotCurR) * 0.18;
+    spotCurR += (spotTargetR - spotCurR) * 0.16;
 
     if (spotCanvas) {
       spotCanvas.style.setProperty('--mx', `${spotCurX.toFixed(1)}px`);
       spotCanvas.style.setProperty('--my', `${spotCurY.toFixed(1)}px`);
-      spotCanvas.style.setProperty('--spotlight-r', `${spotCurR.toFixed(1)}px`);
+      spotCanvas.style.setProperty('--reveal-radius', `${spotCurR.toFixed(1)}px`);
     }
 
     if (spotRing) {
-      const showRing = spotCurR > 3;
+      const showRing = spotCurR > 3 && ivoryLensOn && !ivoryLocked;
       spotRing.style.opacity = showRing ? '1' : '0';
-      spotRing.style.transform = `translate3d(${spotCurX.toFixed(1)}px, ${spotCurY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${Math.max(0.08, spotCurR / 98).toFixed(3)})`;
+      spotRing.style.transform = `translate3d(${spotCurX.toFixed(1)}px, ${spotCurY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${Math.max(0.08, spotCurR / 106).toFixed(3)})`;
     }
 
     drawFrame(Math.round(currentFloat));
@@ -373,6 +498,7 @@ export function initHeroScroll() {
   window.addEventListener('resize', resizeCanvas);
   preloadAllFrames();
   resizeCanvas();
+  updateIvoryControlsUI();
   updatePlayBtnLabel();
   rafId = requestAnimationFrame(tick);
 
