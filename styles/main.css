@@ -428,7 +428,7 @@ body.is-home .site-header {
 
 .hero-scroll-runway {
   position: relative;
-  height: 420vh;
+  height: 240vh;
   background: var(--bg-page);
 }
 
@@ -1864,7 +1864,8 @@ body.is-home .site-header {
 }
 
 @media (max-width: 767px), ((hover: none) and (any-pointer: coarse)) {
-  .hero-spotlight-canvas {
+  .hero-spotlight-canvas,
+  .hero-liquid-stage {
     display: none !important;
   }
 }

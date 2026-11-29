@@ -5,7 +5,7 @@
    - Demand-driven sleep when idle, paused offscreen & on hidden tabs
    ========================================================================== */
 
-import { createLiquidReveal } from './liquidReveal.js?v=25';
+import { createLiquidReveal } from './liquidReveal.js?v=26';
 
 const TOTAL_FRAMES = 238;
 const CREAM_IVORY_HERO_SRC = './assets/colors/cream-ivory-hero.jpg';
@@ -443,6 +443,7 @@ export function initHeroScroll() {
     sizeOneCanvas(canvas, ctx);
     sizeOneCanvas(altCanvas, altCtx);
     sizeOneCanvas(spotCanvas, spotCtx);
+    liquidReveal?.setActive(isActiveView && isSpotlightEnabled());
     lastDrawnIdx = -1;
     drawFrame(Math.round(currentFloat), true);
   }
@@ -577,7 +578,11 @@ export function initHeroScroll() {
 
     paintFrameToContext(ctx, img, stageWidth, stageHeight, natW, natH);
 
-    if (useWebglLiquid && liquidReveal && altCtx) {
+    const desktopRevealActive = isSpotlightEnabled();
+    if (useWebglLiquid && liquidReveal && altCtx && desktopRevealActive) {
+      if (liquidStage && liquidStage.style.display === 'none') {
+        liquidStage.style.display = 'block';
+      }
       if (ivoryReady) {
         paintRevealStudioPhoto(altCtx, ivoryHeroImg, stageWidth, stageHeight);
       } else {
@@ -585,15 +590,18 @@ export function initHeroScroll() {
       }
       liquidReveal.syncCanvasSources(canvas, altCanvas);
       if (spotCanvas) spotCanvas.style.display = 'none';
-    } else if (spotCtx && isSpotlightEnabled()) {
-      if (spotCanvas && spotCanvas.style.display === 'none') {
-        spotCanvas.style.display = 'block';
+    } else {
+      if (liquidStage) liquidStage.style.display = 'none';
+      if (spotCtx && desktopRevealActive && !useWebglLiquid) {
+        if (spotCanvas && spotCanvas.style.display === 'none') {
+          spotCanvas.style.display = 'block';
+        }
+        if (ivoryReady) {
+          paintRevealStudioPhoto(spotCtx, ivoryHeroImg, stageWidth, stageHeight);
+        }
+      } else if (spotCanvas) {
+        spotCanvas.style.display = 'none';
       }
-      if (ivoryReady) {
-        paintRevealStudioPhoto(spotCtx, ivoryHeroImg, stageWidth, stageHeight);
-      }
-    } else if (spotCanvas) {
-      spotCanvas.style.display = 'none';
     }
 
     lastDrawnIdx = drawIdx;
@@ -626,9 +634,10 @@ export function initHeroScroll() {
     }
 
     const scrollProgress = Math.max(0, Math.min(1, window.scrollY / maxScrollPx));
-    const scrollFrames = reducedMotion ? 0 : scrollProgress * (TOTAL_FRAMES - 1);
+    const scrollFrames = scrollProgress * (TOTAL_FRAMES - 1);
     const combinedTarget = scrollFrames + dragCurrentOffset + autoPlayOffset;
-    currentFloat += (combinedTarget - currentFloat) * 0.24;
+    const smoothRate = reducedMotion ? 0.55 : 0.24;
+    currentFloat += (combinedTarget - currentFloat) * smoothRate;
 
     if (Math.abs(combinedTarget - currentFloat) < 0.04) {
       currentFloat = combinedTarget;
@@ -694,7 +703,7 @@ export function initHeroScroll() {
     },
     setActive: (active) => {
       isActiveView = Boolean(active);
-      liquidReveal?.setActive(isActiveView);
+      liquidReveal?.setActive(isActiveView && isSpotlightEnabled());
       if (isActiveView) {
         autoPlayLastTime = performance.now();
         cacheLayoutMetrics();
