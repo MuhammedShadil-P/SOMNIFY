@@ -122,7 +122,7 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
     return null;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
   renderer.domElement.className = 'viewer3d-canvas';
@@ -247,28 +247,28 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
   caseAssembly.position.set(0, 0.04, -0.08);
   rootGroup.add(caseAssembly);
 
-  // Lower plump ovoid shell
-  const lowerShellGeo = new THREE.SphereGeometry(0.78, 60, 36, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5);
+  // Lower plump ovoid shell (balanced segment counts for 60fps mobile & desktop)
+  const lowerShellGeo = new THREE.SphereGeometry(0.78, 40, 24, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5);
   const lowerShell = new THREE.Mesh(lowerShellGeo, bodyMaterial);
   lowerShell.scale.set(1.26, 0.82, 0.92);
   lowerShell.position.y = -0.014;
   caseAssembly.add(lowerShell);
 
   // Interior dark matte deck tray & charging cradles
-  const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.71, 0.71, 0.05, 56), interiorMaterial);
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.71, 0.71, 0.05, 40), interiorMaterial);
   deck.scale.set(1.29, 1, 0.94);
   deck.position.y = -0.024;
   caseAssembly.add(deck);
 
   [-0.36, 0.36].forEach((xPos) => {
-    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.06, 32), boreDarkMaterial);
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.06, 24), boreDarkMaterial);
     well.scale.set(1.05, 1, 1.24);
     well.position.set(xPos, -0.015, 0.04);
     caseAssembly.add(well);
   });
 
   // Recessed equator seam LED ring
-  const ledSeam = new THREE.Mesh(new THREE.TorusGeometry(0.768, 0.016, 16, 84), ledMaterial);
+  const ledSeam = new THREE.Mesh(new THREE.TorusGeometry(0.768, 0.016, 12, 56), ledMaterial);
   ledSeam.rotation.x = Math.PI / 2;
   ledSeam.scale.set(1.26, 0.92, 1);
   ledSeam.position.y = 0.002;
@@ -284,13 +284,13 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
   lidPivot.position.set(0, 0.01, -0.71);
   caseAssembly.add(lidPivot);
 
-  const upperShellGeo = new THREE.SphereGeometry(0.78, 60, 36, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  const upperShellGeo = new THREE.SphereGeometry(0.78, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.5);
   const upperShell = new THREE.Mesh(upperShellGeo, bodyMaterial);
   upperShell.scale.set(1.26, 0.76, 0.92);
   upperShell.position.set(0, -0.002, 0.71);
   lidPivot.add(upperShell);
 
-  const upperLiner = new THREE.Mesh(new THREE.CylinderGeometry(0.70, 0.70, 0.025, 52), interiorMaterial);
+  const upperLiner = new THREE.Mesh(new THREE.CylinderGeometry(0.70, 0.70, 0.025, 36), interiorMaterial);
   upperLiner.scale.set(1.28, 1, 0.93);
   upperLiner.position.set(0, 0.002, 0.71);
   lidPivot.add(upperLiner);
@@ -323,15 +323,15 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
     bud.add(faceCap);
 
     // B) Glowing LED perimeter ring hugging the bezel seam behind faceplate
-    const ledLoopPts = faceShape.getSpacedPoints(56).map((p) => new THREE.Vector3(0, p.y * 1.12, p.x * 1.12));
+    const ledLoopPts = faceShape.getSpacedPoints(44).map((p) => new THREE.Vector3(0, p.y * 1.12, p.x * 1.12));
     const ledCurve = new THREE.CatmullRomCurve3(ledLoopPts, true);
-    const ledTubeGeo = new THREE.TubeGeometry(ledCurve, 64, 0.013, 12, true);
+    const ledTubeGeo = new THREE.TubeGeometry(ledCurve, 48, 0.013, 10, true);
     const ledHalo = new THREE.Mesh(ledTubeGeo, ledMaterial);
     ledHalo.position.set(sideSign * 0.045, 0.04, 0);
     bud.add(ledHalo);
 
     // Subtle dark pinhole mic/sensor vent on bottom curve
-    const ventPin = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.02, 12), boreDarkMaterial);
+    const ventPin = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.02, 10), boreDarkMaterial);
     ventPin.position.set(sideSign * 0.02, -0.175, 0.02);
     bud.add(ventPin);
 
@@ -345,7 +345,7 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
       new THREE.Vector2(0.11, 0.125),
       new THREE.Vector2(0.01, 0.13),
     ];
-    const funnelGeo = new THREE.LatheGeometry(bodyProfile, 40);
+    const funnelGeo = new THREE.LatheGeometry(bodyProfile, 28);
     const funnelMesh = new THREE.Mesh(funnelGeo, bodyMaterial);
     funnelMesh.material.side = THREE.DoubleSide;
     funnelMesh.rotation.z = sideSign * (Math.PI / 2);
@@ -359,7 +359,7 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
     nozzleGroup.rotation.z = sideSign * 1.24;
     nozzleGroup.rotation.x = 0.18;
 
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.088, 0.13, 28), bodyMaterial);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.088, 0.13, 22), bodyMaterial);
     neck.position.y = 0.03;
     nozzleGroup.add(neck);
 
@@ -372,7 +372,7 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
       new THREE.Vector2(0.105, 0.192),
       new THREE.Vector2(0.046, 0.188),
     ];
-    const tipGeo = new THREE.LatheGeometry(tipProfile, 36);
+    const tipGeo = new THREE.LatheGeometry(tipProfile, 26);
     const siliconeTip = new THREE.Mesh(tipGeo, siliconeTipMaterial);
     nozzleGroup.add(siliconeTip);
 
@@ -529,29 +529,62 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
   dom.addEventListener('pointercancel', onPointerUp);
   dom.addEventListener('wheel', onWheel, { passive: false });
 
+  let rafId = null;
+  let resizeRaf = null;
+  let disposed = false;
+  let isActive = Boolean(options.startActive ?? false);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function renderFrame() {
+    renderer.render(scene, camera);
+  }
+
+  function stopLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function wakeLoop() {
+    if (disposed || !isActive || document.hidden || rafId !== null) return;
+    rafId = requestAnimationFrame(animate);
+  }
+
   function handleResize() {
-    const w = containerEl.clientWidth;
-    const h = containerEl.clientHeight;
-    if (!w || !h) return;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
+    if (disposed || resizeRaf !== null) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = null;
+      const w = containerEl.clientWidth;
+      const h = containerEl.clientHeight;
+      if (!w || !h) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      renderFrame();
+    });
+  }
+
+  function onVisibilityChange() {
+    if (document.hidden) {
+      stopLoop();
+    } else if (isActive) {
+      wakeLoop();
+    }
   }
 
   const resizeObserver =
     typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
   resizeObserver?.observe(containerEl);
-  window.addEventListener('resize', handleResize);
-
-  let rafId = null;
-  let disposed = false;
+  window.addEventListener('resize', handleResize, { passive: true });
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   function animate(now) {
-    if (disposed) return;
-    rafId = requestAnimationFrame(animate);
+    rafId = null;
+    if (disposed || !isActive || document.hidden) return;
 
-    // Subtle showroom float/orbit when idle
-    if (!isDragging && now - lastInteractTime > 3200) {
+    if (!isDragging && !reducedMotion && now - lastInteractTime > 3200) {
       targetRotY += 0.0024;
     }
 
@@ -567,10 +600,8 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
     camera.position.z = currentZoom;
     camera.lookAt(0, isOpen ? 0.12 : -0.04, 0);
 
-    // Hinged lid swing open
     lidPivot.rotation.x = -lidProgress * 1.46;
 
-    // Smooth interpolation between flanking studio plinth pose and elevated inspection pose
     leftBud.position.lerpVectors(restLeftPos, inspectLeftPos, budFloatProgress);
     rightBud.position.lerpVectors(restRightPos, inspectRightPos, budFloatProgress);
 
@@ -585,36 +616,78 @@ export function createSomnify3DViewer(containerEl, initialColor, options = {}) {
       THREE.MathUtils.lerp(restRightRot.z, inspectRightRot.z, budFloatProgress)
     );
 
-    if (budFloatProgress > 0.1) {
+    if (!reducedMotion && budFloatProgress > 0.1) {
       const hoverBob = Math.sin(now * 0.0022) * 0.025 * budFloatProgress;
       leftBud.position.y += hoverBob;
       rightBud.position.y += hoverBob;
     }
 
-    // Gentle LED breathing intensity matching studio glow
-    const pulse = 1.9 + Math.sin(now * 0.0024) * 0.38;
-    ledMaterial.emissiveIntensity = pulse;
-    ledCoreMaterial.emissiveIntensity = pulse * 1.45;
-    ledPointLight.intensity = 1.25 + Math.sin(now * 0.0024) * 0.3;
+    if (!reducedMotion) {
+      const pulse = 1.9 + Math.sin(now * 0.0024) * 0.38;
+      ledMaterial.emissiveIntensity = pulse;
+      ledCoreMaterial.emissiveIntensity = pulse * 1.45;
+      ledPointLight.intensity = 1.25 + Math.sin(now * 0.0024) * 0.3;
+    }
 
-    renderer.render(scene, camera);
+    renderFrame();
+
+    const animating =
+      !reducedMotion ||
+      isDragging ||
+      Math.abs(targetRotX - currentRotX) > 0.002 ||
+      Math.abs(targetRotY - currentRotY) > 0.002 ||
+      Math.abs(targetZoom - currentZoom) > 0.005 ||
+      Math.abs(targetLidProgress - lidProgress) > 0.005 ||
+      Math.abs(targetBudFloat - budFloatProgress) > 0.005;
+
+    if (animating) {
+      rafId = requestAnimationFrame(animate);
+    }
   }
 
-  rafId = requestAnimationFrame(animate);
+  renderFrame();
   notifyStateChange();
+  if (isActive) wakeLoop();
 
   return {
-    setColor,
-    openCase: (inspect = true) => setOpen(true, inspect),
-    closeCase: () => setOpen(false, false),
-    toggleInspect: () => setOpen(true, !inspectMode),
-    resetView: resetRotation,
+    setActive(active) {
+      isActive = Boolean(active);
+      if (isActive) {
+        handleResize();
+        wakeLoop();
+      } else {
+        stopLoop();
+      }
+    },
+    setColor(colorObj) {
+      setColor(colorObj);
+      renderFrame();
+      wakeLoop();
+    },
+    openCase: (inspect = true) => {
+      setOpen(true, inspect);
+      wakeLoop();
+    },
+    closeCase: () => {
+      setOpen(false, false);
+      wakeLoop();
+    },
+    toggleInspect: () => {
+      setOpen(true, !inspectMode);
+      wakeLoop();
+    },
+    resetView: () => {
+      resetRotation();
+      wakeLoop();
+    },
     getState: () => ({ isOpen, inspectMode }),
     destroy() {
       disposed = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      stopLoop();
+      if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
       resizeObserver?.disconnect();
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       dom.removeEventListener('pointerdown', onPointerDown);
       dom.removeEventListener('pointermove', onPointerMove);
       dom.removeEventListener('pointerup', onPointerUp);

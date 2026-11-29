@@ -3,8 +3,8 @@
    8-Color Swatches, Promo Codes, Shipping Estimator & Checkout Flow
    ========================================================================== */
 
-  import { BUNDLES, COLORS, TIP_SIZES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=13';
-import { createSomnify3DViewer } from './viewer3d.js?v=13';
+import { BUNDLES, COLORS, TIP_SIZES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=16';
+import { createSomnify3DViewer } from './viewer3d.js?v=16';
 
 const STORAGE_KEY = 'somnify_cart_v2';
 
@@ -70,10 +70,12 @@ export function initStore(showToast, navigateToView) {
   const drawerFoot = document.getElementById('drawer-foot');
   const orderConfirmRoot = document.getElementById('order-confirmation-root');
 
-  // Preload all 8 color variant images
+  // Preload & pre-decode all 8 color variant images so swatch changes stay instant
   COLORS.forEach((c) => {
     const img = new Image();
+    img.decoding = 'async';
     img.src = c.image;
+    img.decode?.().catch(() => {});
   });
 
   function getSelectedColor() {
@@ -105,8 +107,11 @@ export function initStore(showToast, navigateToView) {
     }
   }
 
-  // Initialize Three.js 360 viewer
+  let isShopViewActive = false;
+
+  // Initialize Three.js 360 viewer (paused until Shop Now view is active)
   const viewer3d = createSomnify3DViewer(viewer3dMount, getSelectedColor(), {
+    startActive: false,
     onStateChange({ isOpen, inspectMode }) {
       if (inspectOpenBtn) {
         inspectOpenBtn.textContent = inspectMode
@@ -227,6 +232,8 @@ export function initStore(showToast, navigateToView) {
     modeStudioBtn?.classList.toggle('is-active', !is3d);
     if (viewer3dWrap) viewer3dWrap.hidden = !is3d;
     if (studioWrap) studioWrap.hidden = is3d;
+
+    viewer3d?.setActive(isShopViewActive && is3d);
 
     if (ivoryToggleBtn) {
       ivoryToggleBtn.textContent = `Cream Ivory Lens: ${state.ivoryLensOn ? 'On' : 'Off'}`;
@@ -808,4 +815,19 @@ export function initStore(showToast, navigateToView) {
 
   renderConfigurator();
   renderCart();
+
+  return {
+    setViewActive(active) {
+      isShopViewActive = Boolean(active);
+      viewer3d?.setActive(isShopViewActive && state.viewerMode === '3d');
+      if (!isShopViewActive && lensRaf) {
+        cancelAnimationFrame(lensRaf);
+        lensRaf = null;
+      }
+    },
+    destroy() {
+      if (lensRaf) cancelAnimationFrame(lensRaf);
+      viewer3d?.destroy();
+    },
+  };
 }

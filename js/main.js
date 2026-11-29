@@ -2,11 +2,11 @@
    SOMNIFY Multi-View Router, Pull-Rope Theme, Hero Scroll & Tactile Polish
    ========================================================================== */
 
-import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=14';
-import { initPullRope } from './pull-rope.js?v=14';
-import { initHeroScroll } from './hero-scroll.js?v=14';
-import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=14';
-import { initStore } from './store.js?v=14';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=16';
+import { initPullRope } from './pull-rope.js?v=16';
+import { initHeroScroll } from './hero-scroll.js?v=16';
+import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=16';
+import { initStore } from './store.js?v=16';
 
 function createToastController() {
   const toast = document.getElementById('toast');
@@ -300,20 +300,33 @@ function initReviewsView() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const showToast = createToastController();
-  initPullRope((theme) => {
+  const pullRopeController = initPullRope((theme) => {
     showToast(theme === 'black' ? 'Dark mode enabled' : 'Light mode enabled');
   });
   const heroController = initHeroScroll();
+  let storeController = null;
+
   const setView = initViewRouter((view) => {
-    if (view === 'home' && heroController) {
-      requestAnimationFrame(() => heroController.refresh());
-    }
+    heroController?.setActive(view === 'home');
+    storeController?.setViewActive(view === 'shop');
   });
+
   initMagneticButtons();
   initSimulatedSleepDemo();
   initDreamDashboard();
   initSmartAlarmTimeline();
   initQuietMomentsStepper();
   initReviewsView();
-  initStore(showToast, setView);
+  storeController = initStore(showToast, setView);
+
+  // Sync active canvas/WebGL loops immediately for initial URL hash
+  const activeView = document.querySelector('.app-view.is-active')?.dataset.view || 'home';
+  heroController?.setActive(activeView === 'home');
+  storeController?.setViewActive(activeView === 'shop');
+
+  window.addEventListener('pagehide', () => {
+    pullRopeController?.destroy();
+    heroController?.destroy();
+    storeController?.destroy();
+  });
 });

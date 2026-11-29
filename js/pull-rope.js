@@ -1,5 +1,7 @@
 /* ==========================================================================
-   SOMNIFY Hanging Pull-Rope Theme Switcher — Spring & Pendulum Physics
+   SOMNIFY Hanging Pull-Rope Theme Switcher — Demand-Driven Spring & Pendulum
+   - Updates GPU transforms & CSS variables directly via rAF (zero per-frame re-renders)
+   - Automatically sleeps when at rest or when document.hidden === true
    ========================================================================== */
 
 const THEME_STORAGE_KEY = 'somnify_theme';
@@ -13,6 +15,7 @@ export function initPullRope(onThemeChange) {
 
   const ANCHOR_X = 64;
   const ANCHOR_Y = 0;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let currentTheme = loadTheme();
 
@@ -46,13 +49,13 @@ export function initPullRope(onThemeChange) {
     </div>
   `;
 
+  const wrapEl = host.querySelector('.pull-rope-wrap');
   const cordPath = document.getElementById('rope-cord-path');
   const knobGroup = document.getElementById('rope-knob-group');
   const hitBtn = document.getElementById('pull-rope-btn');
   const modeLabel = document.getElementById('rope-mode-label');
   applyTheme(currentTheme, false);
 
-  // Spring & Pendulum Physics State
   let length = REST_LENGTH;
   let vLength = 0;
   let angle = 0;
@@ -65,6 +68,7 @@ export function initPullRope(onThemeChange) {
   let dragDistance = 0;
   let triggeredInDrag = false;
   let rafId = null;
+  let destroyed = false;
 
   function loadTheme() {
     try {
@@ -93,8 +97,7 @@ export function initPullRope(onThemeChange) {
     if (modeLabel) {
       modeLabel.textContent = currentTheme === 'black' ? 'DARK' : 'LIGHT';
     }
-    const wrap = host.querySelector('.pull-rope-wrap');
-    if (wrap) wrap.setAttribute('data-theme-state', currentTheme);
+    if (wrapEl) wrapEl.setAttribute('data-theme-state', currentTheme);
 
     if (notify && onThemeChange) {
       onThemeChange(currentTheme);
@@ -111,7 +114,6 @@ export function initPullRope(onThemeChange) {
     const knobX = ANCHOR_X + Math.sin(angle) * length;
     const knobY = ANCHOR_Y + Math.cos(angle) * length;
 
-    // Subtle natural bend control point lagged behind knob swing
     const ctrlX = ANCHOR_X + Math.sin(angle * 0.65) * (length * 0.52);
     const ctrlY = ANCHOR_Y + Math.cos(angle * 0.65) * (length * 0.52);
 
@@ -122,43 +124,68 @@ export function initPullRope(onThemeChange) {
       );
     }
 
+    const deg = (-angle * 180) / Math.PI;
     if (knobGroup) {
-      const deg = (-angle * 180) / Math.PI;
       knobGroup.setAttribute(
         'transform',
         `translate(${knobX.toFixed(2)}, ${knobY.toFixed(2)}) rotate(${deg.toFixed(2)})`
       );
     }
 
+    if (wrapEl) {
+      wrapEl.style.setProperty('--x', `${knobX.toFixed(2)}px`);
+      wrapEl.style.setProperty('--y', `${knobY.toFixed(2)}px`);
+      wrapEl.style.setProperty('--angle', `${deg.toFixed(2)}deg`);
+    }
+
     if (hitBtn) {
-      hitBtn.style.left = `${knobX - 24}px`;
-      hitBtn.style.top = `${knobY - 20}px`;
+      hitBtn.style.transform = `translate3d(${(knobX - 24).toFixed(2)}px, ${(knobY - 20).toFixed(2)}px, 0)`;
     }
   }
 
+  function isAtRest() {
+    return (
+      !isDragging &&
+      Math.abs(length - REST_LENGTH) < 0.05 &&
+      Math.abs(vLength) < 0.05 &&
+      Math.abs(angle) < 0.002 &&
+      Math.abs(vAngle) < 0.002
+    );
+  }
+
+  function stopLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function wakeLoop() {
+    if (destroyed || document.hidden || rafId !== null) return;
+    rafId = requestAnimationFrame(stepPhysics);
+  }
+
   function stepPhysics() {
+    rafId = null;
+    if (destroyed || document.hidden) return;
+
     if (!isDragging) {
-      // Vertical elastic spring restoring to REST_LENGTH
       const stretch = length - REST_LENGTH;
       const springForce = -0.22 * stretch;
       vLength = (vLength + springForce) * 0.78;
       length += vLength;
 
-      // Damped harmonic pendulum swing
       const gravityRestoring = -0.052 * Math.sin(angle);
       vAngle = (vAngle + gravityRestoring) * 0.968;
       angle += vAngle;
 
-      if (
-        Math.abs(stretch) < 0.05 &&
-        Math.abs(vLength) < 0.05 &&
-        Math.abs(angle) < 0.002 &&
-        Math.abs(vAngle) < 0.002
-      ) {
+      if (isAtRest()) {
         length = REST_LENGTH;
         vLength = 0;
         angle = 0;
         vAngle = 0;
+        updateVisuals();
+        return; // Sleep rAF loop cleanly until next pull/key
       }
     }
 
@@ -166,18 +193,19 @@ export function initPullRope(onThemeChange) {
     rafId = requestAnimationFrame(stepPhysics);
   }
 
-  hitBtn?.addEventListener('pointerdown', (e) => {
+  function onPointerDown(e) {
     isDragging = true;
     pointerId = e.pointerId;
     startClientX = e.clientX;
     startClientY = e.clientY;
     dragDistance = 0;
     triggeredInDrag = false;
-    hitBtn.setPointerCapture(pointerId);
+    hitBtn.setPointerCapture?.(pointerId);
     hitBtn.classList.add('is-grabbing');
-  });
+    wakeLoop();
+  }
 
-  hitBtn?.addEventListener('pointermove', (e) => {
+  function onPointerMove(e) {
     if (!isDragging || e.pointerId !== pointerId) return;
 
     const hostRect = host.getBoundingClientRect();
@@ -201,7 +229,8 @@ export function initPullRope(onThemeChange) {
       toggleTheme();
       vLength = -10;
     }
-  });
+    wakeLoop();
+  }
 
   function endDrag(e) {
     if (!isDragging || e.pointerId !== pointerId) return;
@@ -214,38 +243,63 @@ export function initPullRope(onThemeChange) {
     }
 
     if (dragDistance < 8 && !triggeredInDrag) {
-      // Quick click / tap: tug downward + impart lively left-right pendulum swing + toggle theme
-      vLength = 14;
-      vAngle += (angle >= 0 ? -1 : 1) * 0.18;
+      if (!reducedMotion) {
+        vLength = 14;
+        vAngle += (angle >= 0 ? -1 : 1) * 0.18;
+      }
       toggleTheme();
-    } else {
-      // Elastic release recoil + residual swing momentum
+    } else if (!reducedMotion) {
       vLength = -(length - REST_LENGTH) * 0.34;
       vAngle += -angle * 0.06;
+    } else {
+      length = REST_LENGTH;
+      angle = 0;
+    }
+    updateVisuals();
+    if (!isAtRest()) wakeLoop();
+  }
+
+  function onKeyDown(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!reducedMotion) {
+        vLength = 14;
+        vAngle = 0.16;
+      }
+      toggleTheme();
+      wakeLoop();
     }
   }
 
+  function onVisibilityChange() {
+    if (document.hidden) {
+      stopLoop();
+    } else if (!isAtRest()) {
+      wakeLoop();
+    }
+  }
+
+  hitBtn?.addEventListener('pointerdown', onPointerDown);
+  hitBtn?.addEventListener('pointermove', onPointerMove);
   hitBtn?.addEventListener('pointerup', endDrag);
   hitBtn?.addEventListener('pointercancel', endDrag);
-
-  // Keyboard support (Enter / Space)
-  hitBtn?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      vLength = 14;
-      vAngle = 0.16;
-      toggleTheme();
-    }
-  });
+  hitBtn?.addEventListener('keydown', onKeyDown);
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   updateVisuals();
-  rafId = requestAnimationFrame(stepPhysics);
 
   return {
     getTheme: () => currentTheme,
     setTheme: (theme) => applyTheme(theme, true),
     destroy: () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      destroyed = true;
+      stopLoop();
+      hitBtn?.removeEventListener('pointerdown', onPointerDown);
+      hitBtn?.removeEventListener('pointermove', onPointerMove);
+      hitBtn?.removeEventListener('pointerup', endDrag);
+      hitBtn?.removeEventListener('pointercancel', endDrag);
+      hitBtn?.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     },
   };
 }
