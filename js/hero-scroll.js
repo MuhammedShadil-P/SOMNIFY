@@ -87,28 +87,40 @@ export function initHeroScroll() {
         const g = data[i + 1];
         const b = data[i + 2];
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        const blueExcess = b - Math.max(r, g);
+        const maxRG = Math.max(r, g);
+        const blueDelta = b - r;
+        const blueSat = b - maxRG;
 
-        // 1) Convert Electric Cobalt Blue LED & glow into Warm Gold LED (#FACC15 / #E8B84B)
-        if (blueExcess > 16 && b > 95) {
-          const glowBoost = Math.min(1, blueExcess / 75);
-          const lumBoost = Math.min(1, lum / 170);
-          const coreWhite = Math.max(0, (b - 220) / 35) * (r > 130 ? 1 : 0.3);
-          data[i] = Math.min(255, Math.round(238 + glowBoost * 17));
-          data[i + 1] = Math.min(255, Math.round(182 + lumBoost * 42 + coreWhite * 28));
-          data[i + 2] = Math.min(255, Math.round(48 + coreWhite * 135));
-          continue;
-        }
+        // Smooth weight for cool blue-navy hardware vs warm beige marble backdrop
+        const wCool = Math.max(0, Math.min(1, (blueDelta + 1) / 11));
+        if (wCool <= 0.01) continue;
 
-        // 2) Convert Midnight Blue earbuds & pebble case body into matte Cream Ivory (#E5DEC9)
-        const isCoolOrDarkHardware = (b >= r - 6 && lum < 178) || lum < 96;
-        if (isCoolOrDarkHardware) {
-          const norm = Math.max(0, Math.min(1, lum / 168));
-          const shade = 0.44 + Math.pow(norm, 0.72) * 0.64;
-          data[i] = Math.min(255, Math.round(229 * shade));
-          data[i + 1] = Math.min(255, Math.round(222 * shade));
-          data[i + 2] = Math.min(255, Math.round(201 * shade));
-        }
+        // True glowing LED pixels only (high brightness + strong neon cobalt tint or white-blue flare)
+        const wLed = Math.max(
+          Math.max(0, Math.min(1, (b - 150) / 52)) * Math.max(0, Math.min(1, (blueSat - 40) / 36)),
+          Math.max(0, Math.min(1, (lum - 178) / 52)) * Math.max(0, Math.min(1, (blueDelta - 14) / 24))
+        );
+
+        // Soft matte Cream Ivory (#E5DEC9) hardware tone curve preserving depth & highlights
+        const norm = Math.max(0, Math.min(1, lum / 155));
+        const shade = 0.52 + Math.pow(norm, 0.68) * 0.54;
+        const ivoryR = Math.min(250, 229 * shade);
+        const ivoryG = Math.min(244, 222 * shade);
+        const ivoryB = Math.min(226, 201 * shade);
+
+        // Warm Gold LED (#F7B733 -> luminous #FFF2BD center)
+        const flare = Math.max(0, Math.min(1, (lum - 185) / 65));
+        const goldR = 248 + flare * 7;
+        const goldG = 186 + flare * 56;
+        const goldB = 58 + flare * 135;
+
+        const targetR = ivoryR * (1 - wLed) + goldR * wLed;
+        const targetG = ivoryG * (1 - wLed) + goldG * wLed;
+        const targetB = ivoryB * (1 - wLed) + goldB * wLed;
+
+        data[i] = Math.round(r * (1 - wCool) + targetR * wCool);
+        data[i + 1] = Math.round(g * (1 - wCool) + targetG * wCool);
+        data[i + 2] = Math.round(b * (1 - wCool) + targetB * wCool);
       }
 
       oCtx.putImageData(imgData, 0, 0);
