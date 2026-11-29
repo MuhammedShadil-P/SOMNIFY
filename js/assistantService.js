@@ -5,7 +5,7 @@
    - Pluggable optional remote endpoint (window.SOMNIFY_AI_ENDPOINT) with fallback
    ========================================================================== */
 
-import { COLORS, BUNDLES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=18';
+import { COLORS, BUNDLES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=29';
 
 export const VIBE_MATCHES = {
   calm: {

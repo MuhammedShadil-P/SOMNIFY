@@ -3,8 +3,8 @@
    8-Color Swatches, Promo Codes, Shipping Estimator & Checkout Flow
    ========================================================================== */
 
-import { BUNDLES, COLORS, TIP_SIZES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=18';
-import { createSomnify3DViewer } from './viewer3d.js?v=18';
+import { BUNDLES, COLORS, TIP_SIZES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=30';
+import { createSomnify3DViewer } from './viewer3d.js?v=30';
 
 const STORAGE_KEY = 'somnify_cart_v2';
 
@@ -33,6 +33,8 @@ export function initStore(showToast, navigateToView) {
 
   const bundleRoot = document.getElementById('bundle-options');
   const swatchRoot = document.getElementById('shop-color-swatches');
+  const configSwatchRoot = document.getElementById('shop-config-swatches');
+  const thumbStripRoot = document.getElementById('shop-colour-thumbs');
   const colorLabelEl = document.getElementById('shop-color-label');
   const colorHeaderLabelEl = document.getElementById('config-color-value');
   const tipRoot = document.getElementById('tip-options');
@@ -265,8 +267,9 @@ export function initStore(showToast, navigateToView) {
     `
     ).join('');
 
-    swatchRoot.innerHTML = COLORS.map(
-      (c) => `
+    const renderSwatchesMarkup = () =>
+      COLORS.map(
+        (c) => `
       <button
         type="button"
         class="color-swatch ${c.id === state.colorId ? 'is-selected' : ''}"
@@ -277,7 +280,27 @@ export function initStore(showToast, navigateToView) {
         style="background-color: ${c.hex};"
       ></button>
     `
-    ).join('');
+      ).join('');
+
+    swatchRoot.innerHTML = renderSwatchesMarkup();
+    if (configSwatchRoot) {
+      configSwatchRoot.innerHTML = renderSwatchesMarkup();
+    }
+    if (thumbStripRoot) {
+      thumbStripRoot.innerHTML = COLORS.map(
+        (c) => `
+        <button
+          type="button"
+          class="shop-thumb-btn ${c.id === state.colorId ? 'is-selected' : ''}"
+          data-color-thumb="${c.id}"
+          title="Preview ${c.label}"
+          aria-label="Preview ${c.label} studio render"
+        >
+          <img src="${c.image}" alt="${c.label}" loading="lazy" />
+        </button>
+      `
+      ).join('');
+    }
 
     if (colorLabelEl) colorLabelEl.textContent = `Color: ${activeColor.label}`;
     if (colorHeaderLabelEl) colorHeaderLabelEl.textContent = `${activeColor.label} (${activeColor.led})`;
@@ -609,11 +632,28 @@ export function initStore(showToast, navigateToView) {
     renderConfigurator();
   });
 
+  function handleColorPick(colorId) {
+    if (!colorId || !COLORS.some((c) => c.id === colorId)) return;
+    state.colorId = colorId;
+    renderConfigurator();
+  }
+
   swatchRoot?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-color]');
     if (!btn) return;
-    state.colorId = btn.dataset.color;
-    renderConfigurator();
+    handleColorPick(btn.dataset.color);
+  });
+
+  configSwatchRoot?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-color]');
+    if (!btn) return;
+    handleColorPick(btn.dataset.color);
+  });
+
+  thumbStripRoot?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-color-thumb]');
+    if (!btn) return;
+    handleColorPick(btn.dataset.colorThumb);
   });
 
   tipRoot?.addEventListener('click', (e) => {
@@ -805,6 +845,9 @@ export function initStore(showToast, navigateToView) {
       renderCart();
     }
   });
+
+  renderConfigurator();
+  renderCart();
 
   return {
     selectColor(colorId, { ensure3d = false } = {}) {

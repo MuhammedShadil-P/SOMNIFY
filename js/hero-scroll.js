@@ -5,7 +5,7 @@
    - Demand-driven sleep when idle, paused offscreen & on hidden tabs
    ========================================================================== */
 
-import { createLiquidReveal } from './liquidReveal.js?v=28';
+import { createLiquidReveal } from './liquidReveal.js?v=29';
 
 const TOTAL_FRAMES = 238;
 const CREAM_IVORY_HERO_SRC = './assets/colors/cream-ivory-hero.jpg';

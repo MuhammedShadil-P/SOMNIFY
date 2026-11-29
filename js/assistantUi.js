@@ -13,7 +13,7 @@ import {
   getContextChips,
   computeScheduleEstimate,
   generateAssistantReply,
-} from './assistantService.js?v=19';
+} from './assistantService.js?v=29';
 
 const AI_STORAGE_KEY = 'somnify_ai_state_v1';
 
