@@ -3,8 +3,8 @@
    8-Color Swatches, Promo Codes, Shipping Estimator & Checkout Flow
    ========================================================================== */
 
-import { BUNDLES, COLORS, TIP_SIZES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=16';
-import { createSomnify3DViewer } from './viewer3d.js?v=16';
+import { BUNDLES, COLORS, TIP_SIZES, PROMO_CODES, SHIPPING_REGIONS } from './data.js?v=18';
+import { createSomnify3DViewer } from './viewer3d.js?v=18';
 
 const STORAGE_KEY = 'somnify_cart_v2';
 
@@ -806,17 +806,36 @@ export function initStore(showToast, navigateToView) {
     }
   });
 
-  window.addEventListener('somnify:select-color', (e) => {
-    const colorId = e?.detail?.colorId;
-    if (!colorId || !COLORS.some((c) => c.id === colorId)) return;
-    state.colorId = colorId;
-    renderConfigurator();
-  });
-
-  renderConfigurator();
-  renderCart();
-
   return {
+    selectColor(colorId, { ensure3d = false } = {}) {
+      if (!colorId || !COLORS.some((c) => c.id === colorId)) return;
+      state.colorId = colorId;
+      if (ensure3d) state.viewerMode = '3d';
+      renderConfigurator();
+    },
+    applyPromoAndOpenCart(code) {
+      const normalized = String(code || '').trim().toUpperCase();
+      if (state.cart.length === 0) {
+        addItemToCart({
+          bundleId: state.bundleId,
+          colorId: state.colorId,
+          tipId: state.tipId,
+          qty: 1,
+        });
+      }
+      if (PROMO_CODES[normalized]) {
+        state.promoCode = normalized;
+        state.promoError = '';
+        renderCart();
+        openDrawer();
+        showToast?.(`Promo ${normalized} applied`);
+      } else {
+        openDrawer();
+      }
+    },
+    openBag() {
+      openDrawer();
+    },
     setViewActive(active) {
       isShopViewActive = Boolean(active);
       viewer3d?.setActive(isShopViewActive && state.viewerMode === '3d');

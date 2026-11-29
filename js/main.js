@@ -2,11 +2,12 @@
    SOMNIFY Multi-View Router, Pull-Rope Theme, Hero Scroll & Tactile Polish
    ========================================================================== */
 
-import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=17';
-import { initPullRope } from './pull-rope.js?v=17';
-import { initHeroScroll } from './hero-scroll.js?v=17';
-import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=17';
-import { initStore } from './store.js?v=17';
+import { ALARM_PHASES, QUIET_MOMENTS, REVIEWS, PRODUCT_COMPARISON } from './data.js?v=20';
+import { initPullRope } from './pull-rope.js?v=20';
+import { initHeroScroll } from './hero-scroll.js?v=20';
+import { initSimulatedSleepDemo, initDreamDashboard } from './charts.js?v=20';
+import { initStore } from './store.js?v=20';
+import { initAssistantWidget } from './assistantUi.js?v=20';
 
 function createToastController() {
   const toast = document.getElementById('toast');
@@ -296,6 +297,12 @@ function initReviewsView() {
   }
 
   render();
+  return (cat) => {
+    if (categories.some((c) => c.id === cat)) {
+      activeCat = cat;
+      render();
+    }
+  };
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -305,10 +312,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   const heroController = initHeroScroll();
   let storeController = null;
+  let assistantController = null;
 
   const setView = initViewRouter((view) => {
     heroController?.setActive(view === 'home');
     storeController?.setViewActive(view === 'shop');
+    assistantController?.refreshContext();
   });
 
   initMagneticButtons();
@@ -316,8 +325,19 @@ document.addEventListener('DOMContentLoaded', () => {
   initDreamDashboard();
   initSmartAlarmTimeline();
   initQuietMomentsStepper();
-  initReviewsView();
+  const filterReviewsCategory = initReviewsView();
   storeController = initStore(showToast, setView);
+  assistantController = initAssistantWidget({
+    getActiveView: () => document.querySelector('.app-view.is-active')?.dataset.view || 'home',
+    setView,
+    getStore: () => storeController,
+    toggleTheme: () => {
+      const next = pullRopeController?.getTheme() === 'black' ? 'white' : 'black';
+      pullRopeController?.setTheme(next);
+    },
+    filterReviewsCategory,
+    showToast,
+  });
 
   // Sync active canvas/WebGL loops immediately for initial URL hash
   const activeView = document.querySelector('.app-view.is-active')?.dataset.view || 'home';
@@ -328,5 +348,6 @@ document.addEventListener('DOMContentLoaded', () => {
     pullRopeController?.destroy();
     heroController?.destroy();
     storeController?.destroy();
+    assistantController?.destroy();
   });
 });
