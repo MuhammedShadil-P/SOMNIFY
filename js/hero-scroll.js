@@ -5,9 +5,10 @@
    - Demand-driven sleep when idle, paused offscreen & on hidden tabs
    ========================================================================== */
 
-import { createLiquidReveal } from './liquidReveal.js?v=24';
+import { createLiquidReveal } from './liquidReveal.js?v=25';
 
 const TOTAL_FRAMES = 238;
+const CREAM_IVORY_HERO_SRC = './assets/colors/cream-ivory-hero.jpg';
 const FRAME_PATH = (idx) => {
   const num = String(idx + 1).padStart(3, '0');
   return `./zipextarct/ezgif-frame-${num}.png`;
@@ -27,6 +28,16 @@ export function initHeroScroll() {
   const spotCtx = spotCanvas ? spotCanvas.getContext('2d') : null;
   const altCanvas = document.createElement('canvas');
   const altCtx = altCanvas.getContext('2d');
+
+  // Preload actual Cream Ivory studio hero image for WebGL liquid reveal
+  const ivoryHeroImg = new Image();
+  ivoryHeroImg.decoding = 'async';
+  let ivoryReady = false;
+  ivoryHeroImg.onload = () => {
+    ivoryReady = true;
+    drawFrame(Math.round(currentFloat), true);
+  };
+  ivoryHeroImg.src = CREAM_IVORY_HERO_SRC;
 
   let useWebglLiquid = Boolean(liquidStage);
   const liquidReveal = liquidStage
@@ -497,6 +508,60 @@ export function initHeroScroll() {
     }
   }
 
+  function paintRevealStudioPhoto(targetCtx, imgSource, w, h) {
+    const natW = imgSource.naturalWidth;
+    const natH = imgSource.naturalHeight;
+    if (!natW || !natH) return;
+
+    // Seamless dark studio slate backdrop matching cream-ivory-hero.jpg edges
+    const bgGrad = targetCtx.createRadialGradient(w * 0.5, h * 0.54, 40, w * 0.5, h * 0.54, Math.max(w, h) * 0.72);
+    bgGrad.addColorStop(0, '#131720');
+    bgGrad.addColorStop(1, '#07090d');
+    targetCtx.fillStyle = bgGrad;
+    targetCtx.fillRect(0, 0, w, h);
+
+    const isMobile = w <= 767;
+    const targetSize = isMobile
+      ? Math.round(w * 1.12)
+      : Math.round(Math.min(w * 0.92, h * 1.02));
+    const drawW = targetSize;
+    const drawH = targetSize;
+    const dx = Math.round((w - drawW) * 0.5);
+    const dy = Math.round((h - drawH) * (isMobile ? 0.62 : 0.52));
+
+    targetCtx.drawImage(imgSource, dx, dy, drawW, drawH);
+
+    // Subtle edge vignette feather so square frame blends seamlessly on ultrawide/portrait screens
+    const sideFadeW = Math.max(24, Math.round(drawW * 0.14));
+    if (dx > 0) {
+      const leftGrad = targetCtx.createLinearGradient(dx, 0, dx + sideFadeW, 0);
+      leftGrad.addColorStop(0, '#090b10');
+      leftGrad.addColorStop(1, 'rgba(9,11,16,0)');
+      targetCtx.fillStyle = leftGrad;
+      targetCtx.fillRect(dx, dy, sideFadeW, drawH);
+
+      const rightGrad = targetCtx.createLinearGradient(dx + drawW - sideFadeW, 0, dx + drawW, 0);
+      rightGrad.addColorStop(0, 'rgba(9,11,16,0)');
+      rightGrad.addColorStop(1, '#090b10');
+      targetCtx.fillStyle = rightGrad;
+      targetCtx.fillRect(dx + drawW - sideFadeW, dy, sideFadeW, drawH);
+    }
+    if (dy > 0) {
+      const topFadeH = Math.max(20, Math.round(drawH * 0.12));
+      const topGrad = targetCtx.createLinearGradient(0, dy, 0, dy + topFadeH);
+      topGrad.addColorStop(0, '#090b10');
+      topGrad.addColorStop(1, 'rgba(9,11,16,0)');
+      targetCtx.fillStyle = topGrad;
+      targetCtx.fillRect(dx, dy, drawW, topFadeH);
+
+      const botGrad = targetCtx.createLinearGradient(0, dy + drawH - topFadeH, 0, dy + drawH);
+      botGrad.addColorStop(0, 'rgba(9,11,16,0)');
+      botGrad.addColorStop(1, '#090b10');
+      targetCtx.fillStyle = botGrad;
+      targetCtx.fillRect(dx, dy + drawH - topFadeH, drawW, topFadeH);
+    }
+  }
+
   function drawFrame(idx, force = false) {
     const normalized = ((idx % TOTAL_FRAMES) + TOTAL_FRAMES) % TOTAL_FRAMES;
     if (!frames[normalized]) loadFrame(normalized);
@@ -511,17 +576,22 @@ export function initHeroScroll() {
     const natH = img.naturalHeight;
 
     paintFrameToContext(ctx, img, stageWidth, stageHeight, natW, natH);
-    const ivorySource = buildIvoryFrameCanvas(drawIdx, img);
 
     if (useWebglLiquid && liquidReveal && altCtx) {
-      paintFrameToContext(altCtx, ivorySource, stageWidth, stageHeight, natW, natH);
+      if (ivoryReady) {
+        paintRevealStudioPhoto(altCtx, ivoryHeroImg, stageWidth, stageHeight);
+      } else {
+        paintFrameToContext(altCtx, img, stageWidth, stageHeight, natW, natH);
+      }
       liquidReveal.syncCanvasSources(canvas, altCanvas);
       if (spotCanvas) spotCanvas.style.display = 'none';
     } else if (spotCtx && isSpotlightEnabled()) {
       if (spotCanvas && spotCanvas.style.display === 'none') {
         spotCanvas.style.display = 'block';
       }
-      paintFrameToContext(spotCtx, ivorySource, stageWidth, stageHeight, natW, natH);
+      if (ivoryReady) {
+        paintRevealStudioPhoto(spotCtx, ivoryHeroImg, stageWidth, stageHeight);
+      }
     } else if (spotCanvas) {
       spotCanvas.style.display = 'none';
     }

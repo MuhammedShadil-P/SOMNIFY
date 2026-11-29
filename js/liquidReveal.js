@@ -68,16 +68,16 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec2 p = vUv * aspect;
     float t = uReducedMotion > 0.5 ? 0.0 : uTime;
 
-    // Organic fluid turbulence field
+    // Multi-scale organic domain warping for painterly liquid/fluid silhouettes
     vec2 flow = vec2(
-      fbm(p * 3.2 + vec2(t * 0.34, -t * 0.22)),
-      fbm(p * 3.2 + vec2(-t * 0.26 + 4.1, t * 0.31 + 1.7))
+      fbm(p * 3.1 + vec2(t * 0.42, -t * 0.28)),
+      fbm(p * 3.1 + vec2(-t * 0.34 + 4.1, t * 0.37 + 1.7))
     ) - 0.5;
 
-    float fineRipple = (fbm(p * 7.8 - vec2(t * 0.55)) - 0.5) * 0.022;
-    vec2 warp = (flow * 0.068 + vec2(fineRipple)) * (1.0 - uReducedMotion * 0.85);
+    float swirl = fbm(p * 6.4 - vec2(t * 0.55, t * 0.38)) - 0.5;
+    vec2 warp = (flow * 0.135 + vec2(swirl * 0.036)) * (1.0 - uReducedMotion * 0.85);
 
-    // Accumulate soft metaball trail fluid field
+    // Accumulate organic fluid metaball field across cursor inertia trail
     float field = 0.0;
     for (int i = 0; i < ${TRAIL_COUNT}; i++) {
       vec4 node = uTrail[i];
@@ -85,39 +85,36 @@ const FRAGMENT_SHADER = /* glsl */ `
         vec2 center = node.xy * aspect;
         vec2 delta = (p - center) + warp;
         float distSq = dot(delta, delta);
-        float radius = max(0.025, node.z);
+        float radius = max(0.03, node.z);
         field += exp(-distSq / (radius * radius)) * node.w;
       }
     }
 
-    // Expanding organic click splash wave (warped so never geometric circle)
+    // Organic viscous liquid splash puddle on click (warped, zero geometric ring)
     if (uSplash.z > 0.002) {
       vec2 spCenter = uSplash.xy * aspect;
-      vec2 spDelta = (p - spCenter) + warp * 2.15;
-      float spDist = length(spDelta);
-      float spRadius = 0.06 + (1.0 - uSplash.z) * 0.24;
-      float ring = exp(-pow((spDist - spRadius) * 9.5, 2.0)) * uSplash.z * 1.15;
-      float pool = exp(-(spDist * spDist) / (spRadius * spRadius * 0.6)) * uSplash.z * 1.25;
-      field += ring + pool;
+      vec2 spDelta = (p - spCenter) + warp * 1.85;
+      float spDistSq = dot(spDelta, spDelta);
+      float spRadius = 0.11 + (1.0 - uSplash.z) * 0.16;
+      field += exp(-spDistSq / (spRadius * spRadius)) * uSplash.z * 1.45;
     }
 
-    float liquidMask = smoothstep(0.36, 0.72, field) * clamp(uHoverAlpha, 0.0, 1.0);
-    float edgeBand = clamp(liquidMask * (1.0 - liquidMask) * 4.2, 0.0, 1.0);
+    float liquidMask = smoothstep(0.40, 0.58, field) * clamp(uHoverAlpha, 0.0, 1.0);
+    float edgeBand = clamp(liquidMask * (1.0 - liquidMask) * 4.5, 0.0, 1.0);
 
     // Base primary image
     vec3 baseCol = texture2D(uTexPrimary, vUv).rgb;
 
-    // Subtle refraction + chromatic dispersion inside & near liquid boundary
-    vec2 refractUv = clamp(vUv + flow * (edgeBand * 0.024 + uSplash.z * 0.008), 0.001, 0.999);
-    vec2 chromaShift = normalize(flow + vec2(0.0001)) * uChromatic * (edgeBand * 1.35 + uSplash.z * 0.45);
+    // Liquid refraction + subtle chromatic aberration along fluid rim
+    vec2 refractUv = clamp(vUv + flow * (edgeBand * 0.03 + uSplash.z * 0.008), 0.001, 0.999);
+    vec2 chromaShift = normalize(flow + vec2(0.0001)) * uChromatic * (edgeBand * 1.45 + uSplash.z * 0.35);
 
     float revR = texture2D(uTexSecondary, clamp(refractUv + chromaShift, 0.001, 0.999)).r;
     float revG = texture2D(uTexSecondary, refractUv).g;
     float revB = texture2D(uTexSecondary, clamp(refractUv - chromaShift, 0.001, 0.999)).b;
     vec3 revealCol = vec3(revR, revG, revB);
 
-    // Subtle specular fluid meniscus gleam on rim
-    vec3 meniscus = vec3(1.0, 0.96, 0.86) * (edgeBand * 0.08);
+    vec3 meniscus = vec3(1.0, 0.94, 0.8) * (edgeBand * 0.06);
     vec3 finalCol = mix(baseCol, revealCol + meniscus, liquidMask);
 
     gl_FragColor = vec4(finalCol, 1.0);

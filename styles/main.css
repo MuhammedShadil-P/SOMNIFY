@@ -480,7 +480,7 @@ body.is-home .site-header {
 
 [data-theme="dark"] .hero-canvas,
 [data-theme="dark"] .hero-liquid-stage {
-  filter: brightness(0.68) contrast(1.14);
+  filter: brightness(0.84) contrast(1.06);
 }
 
 .hero-spotlight-canvas {
